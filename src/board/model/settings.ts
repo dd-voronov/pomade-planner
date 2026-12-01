@@ -48,7 +48,7 @@ export function normalizeRelative(path: string): string | null {
   return normalized.ok ? normalized.path : null;
 }
 
-/** A reporter handle as typed, trimmed (`d.voronov`, `claude`); `null` when it is empty or holds a space. */
+/** A reporter handle as typed, trimmed (`user`, `claude`); `null` when it is empty or holds a space. */
 export function normalizeReporter(value: string): string | null {
   const handle = value.trim();
   return handle !== "" && !/\s/.test(handle) ? handle : null;
@@ -81,7 +81,7 @@ export function parseSyncedSettings(text: string | null): ParsedSyncedSettings {
   const reporter = object[SYNCED_KEYS.reporter];
   const handle = typeof reporter === "string" ? normalizeReporter(reporter) : null;
   if (handle !== null) settings.reporter = handle;
-  else if (reporter !== undefined) problems.push(`reporter must be a handle without spaces, like "d.voronov"`);
+  else if (reporter !== undefined) problems.push(`reporter must be a handle without spaces, like "user"`);
 
   return { settings, problem: problems.length > 0 ? problems.join("; ") : null };
 }

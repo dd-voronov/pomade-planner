@@ -33,7 +33,7 @@ describe("idFromName", () => {
 describe("classifyEntry", () => {
   it("reads a ticket's fields", () => {
     const c = classifyEntry(
-      entry("E-017-x.md", { id: "E-017", kind: "epic", title: "Icon picker", status: "review", priority: "P1", problem: "P-004", reporter: "d.voronov", source: "session-2026-11-19" }),
+      entry("E-017-x.md", { id: "E-017", kind: "epic", title: "Icon picker", status: "review", priority: "P1", problem: "P-004", reporter: "user", source: "session-2026-11-19" }),
       B,
     );
     expect(c).toEqual({
@@ -48,7 +48,7 @@ describe("classifyEntry", () => {
         priority: "P1",
         parent: "P-004",
         links: null,
-        reporter: "d.voronov",
+        reporter: "user",
         source: "session-2026-11-19",
         inDone: false,
         mtimeMs: 1000,
@@ -102,7 +102,7 @@ describe("classifyEntry", () => {
   });
 
   it.each([
-    [{ reporter: "d.voronov" }, "d.voronov"],
+    [{ reporter: "user" }, "user"],
     [{ reporter: "claude" }, "claude"],
     [{ reporter: "  a.person  " }, "a.person"],
     [{ reporter: "" }, null],

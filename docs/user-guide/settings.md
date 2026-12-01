@@ -72,7 +72,7 @@ Example `Apps/pomade-board/settings.json`:
 ```json
 {
   "backlogPathPattern": "private/roadmap/",
-  "reporter": "d.voronov"
+  "reporter": "user"
 }
 ```
 
@@ -86,4 +86,4 @@ folded, per project.
 - A write changes only the keys it names and keeps every other key.
 - A file that isn't a JSON object is never overwritten: the write is refused and the app says why.
 - A key with a wrong value falls back to its default, and the app says so: "… — using the
-  defaults." (`reporter must be a handle without spaces, like "d.voronov" — using the defaults.`)
+  defaults." (`reporter must be a handle without spaces, like "user" — using the defaults.`)

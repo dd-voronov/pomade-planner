@@ -22,7 +22,7 @@ async function hostWith(files: Record<string, string>) {
   return { fake, host: result.host };
 }
 
-const request = { kind: "task" as const, title: "Mine", status: "planned", priority: "P2", parent: null, reporter: "d.voronov", source: "", today: "2026-11-17", backlog: B, moveDone: true };
+const request = { kind: "task" as const, title: "Mine", status: "planned", priority: "P2", parent: null, reporter: "user", source: "", today: "2026-11-17", backlog: B, moveDone: true };
 
 /** A host whose `files.create` finds `taken` paths already there — another writer won the race after the re-read. */
 function racing(host: HostClient, taken: string[]): { host: HostClient; tried: string[] } {

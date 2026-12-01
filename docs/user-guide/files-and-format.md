@@ -180,7 +180,7 @@ A ticket is a Markdown file directly in the backlog folder or its `done/` sub-fo
 | `solution` | a signal's epics and tasks — one ID or a list |
 | `duplicate_of` | the signal a signal repeats (`S-007`) |
 | `epic` | a task's epic ID |
-| `reporter` | who raised it: a person's handle (`d.voronov`), or `claude` when an agent filed it on its own; shown on the card |
+| `reporter` | who raised it: a person's handle (`user`), or `claude` when an agent filed it on its own; shown on the card |
 | `source` | where it came from: a testing round, `session-YYYY-MM-DD`, `review`, intake… — never a person; shown on a signal's card |
 | `type` | `feature` (written on create, not read) |
 | `created`, `updated` | `YYYY-MM-DD` |
@@ -213,7 +213,7 @@ priority: P2
 epic: E-003
 created: 2026-11-19
 updated: 2026-11-19
-reporter: d.voronov
+reporter: user
 ---
 
 # T-014 — Show card age

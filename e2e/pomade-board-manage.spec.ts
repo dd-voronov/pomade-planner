@@ -10,6 +10,7 @@ import { join, resolve } from "node:path";
 
 import { expect, test, type ElectronApplication, type FrameLocator, type Page } from "@playwright/test";
 
+import { DEFAULT_REPORTER } from "../src/board/model/settings";
 import { DELTA_TICKETS, SAMPLE_TICKETS, deltaBacklog, sampleBacklog, ticketFile, ticketPath, under } from "../test/fixtures/backlog";
 import { boxOf, card, column, createdTicket, drag, today, withFields, withStatus } from "./fixtures/board";
 import { createPomadeFixture, launchPomade, type PomadeFixture } from "./fixtures/pomade";
@@ -144,7 +145,7 @@ test.describe("E-002 in a real Pomade", () => {
     git(abs(POMADE), "commit", "-qm", "T-004 P1");
   });
 
-  test("a project with no signals shows an empty Signals board with “+ New signal”; it creates S-001 with kind: signal, status: new, reporter: d.voronov and no source", async () => {
+  test("a project with no signals shows an empty Signals board with “+ New signal”; it creates S-001 with kind: signal, status: new, the default reporter and no source", async () => {
     const b = board(page);
     await b.getByTestId("area-signals").click();
     await expect(b.getByTestId("area-empty")).toBeVisible();
@@ -157,12 +158,12 @@ test.describe("E-002 in a real Pomade", () => {
     const text = await readFile(path, "utf8");
     expect(text).toContain("\nkind: signal\n");
     expect(text).toContain("\nstatus: new\n");
-    expect(text).toContain("\nreporter: d.voronov\n");
+    expect(text).toContain(`\nreporter: ${DEFAULT_REPORTER}\n`);
     expect(text).not.toContain("\nsource:");
     await expect(page.getByTestId("tabstrip").getByRole("tab", { name: "S-001-board-missed-a-rename.md", selected: true })).toBeVisible();
     await page.getByTestId("tabstrip").getByRole("tab", { name: BOARD_TAB }).click();
     const created = column(board(page), "new").locator('[data-id="S-001"]');
-    await expect(created.getByTestId("card-reporter")).toHaveText("d.voronov");
+    await expect(created.getByTestId("card-reporter")).toHaveText(DEFAULT_REPORTER);
     await expect(created.getByTestId("card-source")).toHaveCount(0);
     await shot(page, "e002-pomade-signals-board");
   });

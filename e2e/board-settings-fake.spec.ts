@@ -4,6 +4,7 @@
 
 import { expect, test, type FrameLocator, type Page } from "@playwright/test";
 
+import { DEFAULT_REPORTER } from "../src/board/model/settings";
 import { BOARD_URL, HARNESS_PORT } from "../playwright.config";
 import { ticketFile } from "../test/fixtures/backlog";
 import { boxOf, card, column, createdTicket } from "./fixtures/board";
@@ -104,7 +105,7 @@ test.describe("the settings page", () => {
     await expect(settingsPage.locator(".settings__section")).toHaveText(["Backlog folder", "New tickets"]);
     await expect(settingsPage.locator(".settings__name")).toHaveText(["Default for this workspace", "Folder for a project", "Reporter"]);
     await expect(app.getByTestId("settings-pattern")).toHaveValue("private/roadmap/");
-    await expect(app.getByTestId("settings-reporter")).toHaveValue("d.voronov");
+    await expect(app.getByTestId("settings-reporter")).toHaveValue(DEFAULT_REPORTER);
     expect(await folderRows(app)).toEqual([["gamma", "plans/"]]);
     await expect(app.getByTestId("board")).toHaveCount(0);
     await shot(page, "t023-settings-light");
@@ -311,7 +312,7 @@ test.describe("the settings page", () => {
     await shot(page, "t023-settings-empty-list");
   });
 
-  test("the reporter saved on the page is written on the next ticket the Board creates; emptied, it is d.voronov again", async ({ page }) => {
+  test("the reporter saved on the page is written on the next ticket the Board creates; emptied, it is the default again", async ({ page }) => {
     await page.goto(harness("delta"));
     const app = frame(page);
     await app.getByTestId("area-solutions").click();
@@ -325,12 +326,12 @@ test.describe("the settings page", () => {
 
     await app.getByTestId("board-settings").click();
     const field = app.getByTestId("settings-reporter");
-    await expect(field).toHaveValue("d.voronov");
+    await expect(field).toHaveValue(DEFAULT_REPORTER);
 
     // A handle with a space is refused, nothing written.
     await field.fill("Jane Doe");
     await field.press("Enter");
-    await expect(app.getByTestId("settings-reporter-error")).toHaveText("A handle without spaces, like d.voronov.");
+    await expect(app.getByTestId("settings-reporter-error")).toHaveText(`A handle without spaces, like ${DEFAULT_REPORTER}.`);
     expect(await readOrNull(page, SETTINGS)).toBeNull();
 
     await field.fill("a.person");
@@ -353,8 +354,8 @@ test.describe("the settings page", () => {
     await expect(field).toHaveValue("a.person");
     await field.fill("");
     await field.press("Enter");
-    await expect(app.getByTestId("settings-saved")).toHaveText("The reporter is d.voronov again.");
-    await expect(field).toHaveValue("d.voronov");
+    await expect(app.getByTestId("settings-saved")).toHaveText(`The reporter is ${DEFAULT_REPORTER} again.`);
+    await expect(field).toHaveValue(DEFAULT_REPORTER);
     expect(await readOrNull(page, SETTINGS)).toBe('{\n  "backlogPathPattern": "private/roadmap/"\n}\n');
     await app.getByTestId("settings-back").click();
     await column(app, "planned").getByTestId("column-add").click();

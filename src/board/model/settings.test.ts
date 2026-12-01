@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   backlogLocation,
+  DEFAULT_REPORTER,
   DEFAULT_SYNCED_SETTINGS,
   normalizeRelative,
   normalizeReporter,
@@ -13,7 +14,7 @@ import {
 
 describe("parseSyncedSettings", () => {
   it("a missing file is every default, without a problem", () => {
-    expect(parseSyncedSettings(null)).toEqual({ settings: { backlogPathPattern: "private/roadmap/", reporter: "d.voronov" }, problem: null });
+    expect(parseSyncedSettings(null)).toEqual({ settings: { backlogPathPattern: "private/roadmap/", reporter: DEFAULT_REPORTER }, problem: null });
   });
 
   it.each([
@@ -24,13 +25,13 @@ describe("parseSyncedSettings", () => {
     ['{"tasksRoot":"Tasks"}', "private/roadmap/"],
     ["{}", "private/roadmap/"],
   ])("%s → pattern %j", (text, pattern) => {
-    expect(parseSyncedSettings(text)).toEqual({ settings: { backlogPathPattern: pattern, reporter: "d.voronov" }, problem: null });
+    expect(parseSyncedSettings(text)).toEqual({ settings: { backlogPathPattern: pattern, reporter: DEFAULT_REPORTER }, problem: null });
   });
 
   it.each([
     ['{"reporter":"a.person"}', "a.person"],
     ['{"reporter":"  claude "}', "claude"],
-    ["{}", "d.voronov"],
+    ["{}", DEFAULT_REPORTER],
   ])("%s → reporter %j", (text, reporter) => {
     expect(parseSyncedSettings(text)).toEqual({ settings: { backlogPathPattern: "private/roadmap/", reporter }, problem: null });
   });
@@ -58,9 +59,9 @@ describe("parseSyncedSettings", () => {
       settings: { backlogPathPattern: "private/roadmap/", reporter: "a.person" },
       problem: 'backlogPathPattern must be a folder inside the project, like "private/roadmap/"',
     });
-    expect(parseSyncedSettings('{"backlogPathPattern":"tickets","reporter":"a b"}').settings).toEqual({ backlogPathPattern: "tickets", reporter: "d.voronov" });
+    expect(parseSyncedSettings('{"backlogPathPattern":"tickets","reporter":"a b"}').settings).toEqual({ backlogPathPattern: "tickets", reporter: DEFAULT_REPORTER });
     expect(parseSyncedSettings('{"backlogPathPattern":"/abs","reporter":"a b"}').problem).toBe(
-      'backlogPathPattern must be a folder inside the project, like "private/roadmap/"; reporter must be a handle without spaces, like "d.voronov"',
+      'backlogPathPattern must be a folder inside the project, like "private/roadmap/"; reporter must be a handle without spaces, like "user"',
     );
   });
 });
@@ -85,14 +86,14 @@ describe("patternOf", () => {
   it("what it writes reads back as the same folder", () => {
     for (const typed of ["docs/roadmap", "tickets/", "."]) {
       const written = patternOf(typed);
-      expect(parseSyncedSettings(JSON.stringify({ backlogPathPattern: written }))).toEqual({ settings: { backlogPathPattern: written, reporter: "d.voronov" }, problem: null });
+      expect(parseSyncedSettings(JSON.stringify({ backlogPathPattern: written }))).toEqual({ settings: { backlogPathPattern: written, reporter: DEFAULT_REPORTER }, problem: null });
     }
   });
 });
 
 describe("normalizeReporter", () => {
   it.each([
-    ["d.voronov", "d.voronov"],
+    ["user", "user"],
     ["  claude  ", "claude"],
     ["", null],
     ["   ", null],

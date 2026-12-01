@@ -89,7 +89,7 @@ a status with no column ("status “wip” has no column — open to fix"). Clic
 |---|---|
 | kind badge | P (problem), E (epic), T (task), S (signal) |
 | ID, title, priority | priority P0–P3, coloured by level |
-| reporter | who raised it (`reporter:`), quiet, before the priority: `d.voronov`; ✦ `claude` when an agent filed it on its own; nothing when the file has none |
+| reporter | who raised it (`reporter:`), quiet, before the priority: `user`; ✦ `claude` when an agent filed it on its own; nothing when the file has none |
 | parent chip | a task's epic (`E-017`) on Solutions |
 | link chips | a signal's links: "= S-007" first when it duplicates a signal, then its problems (violet) and its epics and tasks (blue), at most three, then "+N" |
 | source | a signal's "from session-2026-11-09" |

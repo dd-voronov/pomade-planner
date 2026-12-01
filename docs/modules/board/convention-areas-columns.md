@@ -85,7 +85,7 @@ solution: [E-004, T-031]   # the epics and tasks it led to: one ID or a list, se
 duplicate_of: S-007        # the signal it repeats, when it does
 created: 2026-11-09
 updated: 2026-11-09
-reporter: d.voronov        # who raised it: a person's handle, or claude when an agent filed it on its own
+reporter: user        # who raised it: a person's handle, or claude when an agent filed it on its own
 source: session-2026-11-09 # where the evidence came from: a testing round, a session, a review…
 ---
 <description: the evidence as observed>

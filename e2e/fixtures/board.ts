@@ -3,6 +3,7 @@
 
 import { expect, type FrameLocator, type Locator, type Page } from "@playwright/test";
 
+import { DEFAULT_REPORTER } from "../../src/board/model/settings";
 import { frameShown } from "./frames";
 
 export const card = (app: FrameLocator, id: string): Locator => app.locator(`[data-testid="card"][data-id="${id}"]`);
@@ -82,7 +83,7 @@ export function createdTicket(t: {
   status: string;
   priority?: string;
   parent?: string;
-  /** Default `d.voronov`, the Board's reporter setting out of the box. */
+  /** Default: the Board's default reporter. */
   reporter?: string;
   source?: string;
 }): string {
@@ -97,7 +98,7 @@ export function createdTicket(t: {
     ...(t.parent === undefined ? [] : [`${t.kind === "task" ? "epic" : "problem"}: ${t.parent}`]),
     `created: ${day}`,
     `updated: ${day}`,
-    `reporter: ${t.reporter ?? "d.voronov"}`,
+    `reporter: ${t.reporter ?? DEFAULT_REPORTER}`,
     ...(t.source === undefined ? [] : [`source: ${t.source}`]),
   ];
   const sections = { problem: ["Problem", "Outcome"], epic: ["Goal", "Scope", "Acceptance"], task: ["Goal", "Acceptance"], signal: [] }[t.kind];

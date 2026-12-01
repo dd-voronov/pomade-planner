@@ -5,6 +5,7 @@
 import { expect, test, type FrameLocator, type Page } from "@playwright/test";
 
 import { BOARD_URL, HARNESS_PORT } from "../playwright.config";
+import { DEFAULT_REPORTER } from "../src/board/model/settings";
 import { DELTA_TICKETS, SAMPLE_TICKETS, ticketFile, ticketPath } from "../test/fixtures/backlog";
 import { boxOf, card, cardsIn, column, createdTicket, drag, idsIn, withFields, withStatus } from "./fixtures/board";
 import { shot } from "./fixtures/screens";
@@ -341,7 +342,7 @@ test.describe("Signals", () => {
     await expect.poll(() => readOrNull(page, path)).toBe(createdTicket({ id: "S-001", kind: "signal", title: "Board missed a rename", status: "new", source: "review" }));
     await expect(column(app, "new").locator('[data-id="S-001"]')).toBeVisible();
     await expect(card(app, "S-001").getByTestId("card-source")).toHaveText("review");
-    await expect(card(app, "S-001").getByTestId("card-reporter")).toHaveText("d.voronov");
+    await expect(card(app, "S-001").getByTestId("card-reporter")).toHaveText(DEFAULT_REPORTER);
     await expect.poll(() => lastTab(page)).toEqual({ kind: "file", projectId: "delta", path });
   });
 
@@ -468,7 +469,7 @@ test.describe("reporter", () => {
 
   test("a card shows its reporter, claude with its mark; a ticket without one shows none; the popover shows it too", async ({ page }) => {
     const app = await openBoard(page, "alpha", "solutions");
-    await expect(card(app, "E-001").getByTestId("card-reporter")).toHaveText("d.voronov");
+    await expect(card(app, "E-001").getByTestId("card-reporter")).toHaveText("user");
     await expect(card(app, "E-001").getByTestId("card-reporter")).not.toHaveAttribute("data-agent", "true");
     await expect(card(app, "T-001").getByTestId("card-reporter")).toHaveText("claude");
     await expect(card(app, "T-001").getByTestId("card-reporter")).toHaveAttribute("data-agent", "true");
@@ -511,7 +512,7 @@ test.describe("reporter", () => {
       const f = window.mounted?.iframe;
       if (f) f.src = f.src;
     });
-    await expect(app.getByTestId("settings-problem")).toHaveText('reporter must be a handle without spaces, like "d.voronov" — using the defaults.');
+    await expect(app.getByTestId("settings-problem")).toHaveText('reporter must be a handle without spaces, like "user" — using the defaults.');
     await shot(page, "t015-fake-settings-problem");
   });
 });
