@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { areaOf, buildArea, canTake, countByArea, countOpen, creatableKinds, createTarget, DEFAULT_AREAS, defaultAreaId, isOpen, refusalText, type AreaDef } from "./areas";
+import { areaOf, buildArea, canTake, countByArea, countOpen, creatableKinds, createTarget, DEFAULT_AREAS, defaultAreaId, isOpen, NEEDS_OWNER_REFUSAL, refusalText, type AreaDef } from "./areas";
 import { t } from "./fixtures";
 import { KINDS, type Kind } from "./ticket";
 
@@ -21,11 +21,22 @@ describe("DEFAULT_AREAS", () => {
     ]);
   });
 
-  it("Signals has new and triaged, dismissed on the side", () => {
-    expect(SIGNALS.columns.map((c) => [c.status, c.placement, c.startsCollapsed])).toEqual([
-      ["new", "main", false],
-      ["triaged", "main", false],
-      ["dismissed", "side", true],
+  it("Signals has New · Delegated · Needs you · Triaged, On hold and Dismissed on the side", () => {
+    expect(SIGNALS.columns.map((c) => [c.status, c.label, c.placement, c.startsCollapsed])).toEqual([
+      ["new", "New", "main", false],
+      ["delegated", "Delegated", "main", false],
+      ["needs-owner", "Needs you", "main", false],
+      ["triaged", "Triaged", "main", false],
+      ["on-hold", "On hold", "side", true],
+      ["dismissed", "Dismissed", "side", true],
+    ]);
+  });
+
+  it("Signals creates from the board's header; Problems and Solutions from their columns' +", () => {
+    expect(DEFAULT_AREAS.map((a) => [a.id, a.create])).toEqual([
+      ["signals", "header"],
+      ["problems", "column"],
+      ["solutions", "column"],
     ]);
   });
 
@@ -73,7 +84,8 @@ describe("DEFAULT_AREAS", () => {
 describe("canTake — which kind may sit in which column (Pomade process/backlog 'Statuses')", () => {
   const matrix: [AreaDef, string, Kind, boolean][] = [];
   const allowed: Record<string, Record<string, Kind[]>> = {
-    signals: { new: ["signal"], triaged: ["signal"], dismissed: ["signal"] },
+    // Needs you takes no drop: only the orchestrating session moves a signal there.
+    signals: { new: ["signal"], delegated: ["signal"], triaged: ["signal"], "on-hold": ["signal"], dismissed: ["signal"] },
     problems: {
       backlog: ["problem"],
       grooming: ["problem"],
@@ -114,6 +126,8 @@ describe("refusalText", () => {
     [PROBLEMS, "reviewed", "epic", "Epics can't be in Reviewed"],
     [SOLUTIONS, "reviewed", "problem", "Problems can't be in Reviewed"],
     [SIGNALS, "triaged", "problem", "Problems can't be in Triaged"],
+    [SIGNALS, "needs-owner", "signal", "Only the session moves a signal to Needs you"],
+    [SIGNALS, "needs-owner", "problem", "Only the session moves a signal to Needs you"],
   ] as const)("%s %s refuses %s: %s", (area, status, kind, text) => {
     expect(refusalText(col(area, status), kind)).toBe(text);
   });
@@ -186,6 +200,22 @@ describe("buildArea", () => {
     }
   });
 
+  it("a signal of each of the six statuses sits in its column; none is a misfit", () => {
+    const statuses = ["new", "on-hold", "delegated", "needs-owner", "triaged", "dismissed"];
+    const signals = statuses.map((status, i) => t(`S-${i + 1}`, { status }));
+    const board = buildArea(SIGNALS, signals);
+    expect(board.misfits).toEqual([]);
+    expect(Object.fromEntries(board.columns.map((c) => [c.def.status, c.cards.map((x) => x.id)]))).toEqual({
+      new: ["S-1"],
+      "on-hold": ["S-2"],
+      delegated: ["S-3"],
+      "needs-owner": ["S-4"],
+      triaged: ["S-5"],
+      dismissed: ["S-6"],
+    });
+    expect(NEEDS_OWNER_REFUSAL).toBe(refusalText(col(SIGNALS, "needs-owner"), "signal"));
+  });
+
   it("a reviewed signal has no column: Signals lists it as a misfit", () => {
     expect(buildArea(SIGNALS, [t("S-8", { status: "reviewed" })]).misfits).toEqual([{ ticket: expect.objectContaining({ id: "S-8" }) as unknown, reason: "status “reviewed” has no column" }]);
   });
@@ -214,7 +244,8 @@ describe("buildArea", () => {
       id: "signals",
       label: "Signals",
       kinds: ["signal"],
-      columns: [{ status: "new", label: "New", kinds: ["signal"], placement: "main", startsCollapsed: false }],
+      columns: [{ status: "new", label: "New", kinds: ["signal"], placement: "main", startsCollapsed: false, dropRefusal: null }],
+      create: "column",
     };
     expect(buildArea(custom, tickets).columns[0]?.cards.map((x) => x.id)).toEqual(["S-1"]);
   });
@@ -247,6 +278,9 @@ describe("counts", () => {
     ["review", true],
     ["reviewed", true],
     ["new", true],
+    ["on-hold", true],
+    ["delegated", true],
+    ["needs-owner", true],
     [null, true],
     ["wip", true],
     ["done", false],

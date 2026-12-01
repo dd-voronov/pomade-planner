@@ -10,8 +10,8 @@ interface ColumnProps {
   refused: boolean;
   onExpand: () => void;
   onCollapse: (() => void) | null;
-  /** The header's **+**: opens the create form under it. */
-  onCreate: (button: HTMLButtonElement) => void;
+  /** The header's **+**: opens the create form under it. `null`: the column has no **+** (its area creates from the board's header). */
+  onCreate: ((button: HTMLButtonElement) => void) | null;
   /** "New task", "New epic or task". */
   createLabel: string;
   children: ReactNode;
@@ -71,16 +71,18 @@ export function Column({ column, collapsed, refused, onExpand, onCollapse, onCre
         <span className="column__count" data-testid="column-count">
           {cards.length}
         </span>
-        <button
-          type="button"
-          className="icon-btn column__add"
-          onClick={(e) => onCreate(e.currentTarget)}
-          data-testid="column-add"
-          aria-label={`${createLabel} in ${def.label}`}
-          data-tip={`${createLabel} in ${def.label}`}
-        >
-          <PlusGlyph />
-        </button>
+        {onCreate ? (
+          <button
+            type="button"
+            className="icon-btn column__add"
+            onClick={(e) => onCreate(e.currentTarget)}
+            data-testid="column-add"
+            aria-label={`${createLabel} in ${def.label}`}
+            data-tip={`${createLabel} in ${def.label}`}
+          >
+            <PlusGlyph />
+          </button>
+        ) : null}
         {onCollapse ? (
           <button type="button" className="icon-btn column__collapse" onClick={onCollapse} data-testid="column-collapse" aria-expanded="true" aria-label={`Collapse ${def.label}`} data-tip={`Collapse ${def.label}`}>
             <CollapseGlyph />

@@ -160,6 +160,12 @@ describe("planDrop for signals", () => {
     expect(planDrop({ ticket: t("S-1", { status: "new" }), target: doneLike, backlog: BACKLOG, moveDone: true, today: TODAY })).toMatchObject({ move: null });
   });
 
+  it("a drop on Needs you is refused and writes nothing; from Needs you a signal moves on", () => {
+    expect(plan(t("S-1", { status: "new" }), SIGNALS, "needs-owner")).toEqual({ kind: "refused", reason: "Only the session moves a signal to Needs you" });
+    expect(plan(t("S-1", { status: "delegated" }), SIGNALS, "needs-owner")).toEqual({ kind: "refused", reason: "Only the session moves a signal to Needs you" });
+    expect(plan(t("S-1", { status: "needs-owner" }), SIGNALS, "delegated")).toMatchObject({ kind: "write", fields: [{ key: "status", value: "delegated" }, { key: "updated", value: TODAY }] });
+  });
+
   it("other kinds refuse the Signals columns", () => {
     expect(plan(t("P-1", { status: "new" }), SIGNALS, "triaged")).toEqual({ kind: "refused", reason: "Problems can't be in Triaged" });
   });

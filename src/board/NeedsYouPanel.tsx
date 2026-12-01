@@ -4,14 +4,15 @@ import type { ProjectRef } from "pomade-kit/protocol";
 
 import { EmptyState } from "../core/EmptyState";
 import { useActiveProject } from "../core/host";
-import { Groups, needsYouGlyph as glyph } from "./NeedsYouGroups";
+import { Groups, needsYouGlyph as glyph, nothingText, useNeedsYouFolds } from "./NeedsYouGroups";
 import { NeedsYouWorkspace } from "./NeedsYouWorkspace";
 import { needsYou, needsYouCount } from "./model/needs-you";
 import { useBacklog, useProjectBoard } from "./useBoardData";
 
-/** Inside a project: its review tickets and new signals. */
+/** Inside a project: its review tickets, the signals that need you and the new signals. */
 function ProjectNeedsYou({ host, project }: { host: HostClient; project: ProjectRef }) {
   const { state } = useProjectBoard(host, project);
+  const [folds, setFolds] = useNeedsYouFolds(host);
   const { state: backlog } = useBacklog(host, state.status === "ready" ? state.location.path : null);
   const items = useMemo(() => (backlog.status === "ready" ? needsYou(backlog.backlog.tickets) : null), [backlog]);
 
@@ -31,11 +32,11 @@ function ProjectNeedsYou({ host, project }: { host: HostClient; project: Project
   } else if (items && needsYouCount(items) === 0) {
     body = (
       <EmptyState tag="div" testId="needs-you-empty" glyph={glyph} title="Nothing needs you">
-        No tickets in review and no new signals in {project.name}.
+        {nothingText(project.name)}
       </EmptyState>
     );
-  } else if (items) {
-    body = <Groups host={host} projectId={project.id} items={items} />;
+  } else if (items && folds) {
+    body = <Groups host={host} projectId={project.id} items={items} folds={folds} onFolds={setFolds} />;
   }
   return (
     <main className="needs-you" data-testid="view-needs-you-panel" data-project={project.id} aria-busy={body === undefined}>

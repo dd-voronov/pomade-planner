@@ -165,7 +165,7 @@ test("an opened project is live; emptied while open it says “Nothing needs you
   await setStatus(page, pathOf(DELTA, "E-018"), "review", "done");
   await setStatus(page, pathOf(DELTA, "P-013"), "review", "done");
   await setStatus(page, `${DELTA}/S-001-fresh.md`, "new", "dismissed");
-  await expect(app.getByTestId("needs-you-empty")).toContainText("No tickets in review and no new signals in Delta.", { timeout: 1_000 });
+  await expect(app.getByTestId("needs-you-empty")).toContainText("No tickets in review and no signals waiting for you in Delta.", { timeout: 1_000 });
   await expect(rows(app)).toHaveCount(0);
   await expect(view(app)).toHaveAttribute("data-level", "project");
   await expect(app.getByTestId("needs-you-back")).toContainText("Delta");
@@ -194,13 +194,13 @@ test("with nothing waiting anywhere the panel says “Nothing needs you”, on t
   await page.evaluate(() => {
     for (const folder of ["Projects/alpha/private/roadmap", "Projects/delta/private/roadmap", "Projects/scale/private/roadmap", "Projects/gamma/plans"]) window.fakeHost.rename(folder, `${folder}-old`);
   });
-  await expect(app.getByTestId("needs-you-empty")).toContainText("No tickets in review and no new signals in any project.");
+  await expect(app.getByTestId("needs-you-empty")).toContainText("No tickets in review and no signals waiting for you in any project.");
   await expect(app.getByTestId("needs-you-project")).toHaveCount(0);
   await expect(app.getByTestId("needs-you-back")).toContainText("All projects");
 
   await app.getByTestId("needs-you-back").click();
   await expect(view(app)).toHaveAttribute("data-level", "list");
-  await expect(app.getByTestId("needs-you-empty")).toContainText("No tickets in review and no new signals in any project.");
+  await expect(app.getByTestId("needs-you-empty")).toContainText("No tickets in review and no signals waiting for you in any project.");
   await expect(app.getByTestId("needs-you-list")).toHaveCount(0);
   await expect(app.getByTestId("needs-you-back")).toHaveCount(0);
   await shot(page, "t003-fake-list-empty-240");

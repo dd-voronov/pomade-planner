@@ -3,7 +3,7 @@ import type { HostClient } from "pomade-kit/sdk";
 import type { ProjectInfo } from "pomade-kit/protocol";
 
 import { EmptyState } from "../core/EmptyState";
-import { Groups, needsYouGlyph } from "./NeedsYouGroups";
+import { Groups, needsYouGlyph, nothingText, useNeedsYouFolds } from "./NeedsYouGroups";
 import {
   LIST_LEVEL,
   needsYou,
@@ -18,7 +18,7 @@ import {
 } from "./model/needs-you";
 import { useBacklog, useCandidates, type Candidate } from "./useBoardData";
 
-const NOTHING: NeedsYou = { review: [], signals: [] };
+const NOTHING: NeedsYou = { review: [], needsOwner: [], signals: [] };
 const ALL = "All projects";
 
 /** Reads one project's backlog, live, and reports what waits there: `null` while it loads, nothing when it has no backlog. */
@@ -87,12 +87,13 @@ function ListRow({ testId, projectId, name, group, counts, onOpen }: ListRowProp
  */
 export function NeedsYouWorkspace({ host }: { host: HostClient }) {
   const state = useCandidates(host);
+  const [folds, setFolds] = useNeedsYouFolds(host);
   const [read, setRead] = useState<Record<string, NeedsYou | null>>({});
   const onItems = useCallback((id: string, items: NeedsYou | null) => setRead((r) => (r[id] === items ? r : { ...r, [id]: items })), []);
   const candidates = useMemo(() => (state.status === "ready" ? state.candidates : []), [state]);
   const projects = useMemo(() => candidates.map((c) => ({ project: c.project, items: read[c.project.id] ?? null })), [candidates, read]);
   const waiting = useMemo(() => waitingProjects(projects), [projects]);
-  const settled = state.status === "ready" && projects.every((p) => p.items !== null);
+  const settled = state.status === "ready" && folds !== null && projects.every((p) => p.items !== null);
 
   const [opened, setOpened] = useState<Level>(LIST_LEVEL);
   // The projects are not known while they load: an opened project is only dropped once they are.
@@ -116,7 +117,7 @@ export function NeedsYouWorkspace({ host }: { host: HostClient }) {
 
   const nothing = (where: string) => (
     <EmptyState tag="div" testId="needs-you-empty" glyph={needsYouGlyph} title="Nothing needs you">
-      No tickets in review and no new signals in {where}.
+      {nothingText(where)}
     </EmptyState>
   );
   const backRow = (name: string, group: string | null) => (
@@ -167,7 +168,7 @@ export function NeedsYouWorkspace({ host }: { host: HostClient }) {
               <span className="ny-project__name">{project.name}</span>
               {groupOf(project) ? <span className="ny-project__group">{groupOf(project)}</span> : null}
             </h2>
-            <Groups host={host} projectId={project.id} items={items} />
+            {folds ? <Groups host={host} projectId={project.id} items={items} folds={folds} onFolds={setFolds} /> : null}
           </section>
         ))}
         {settled && waiting.length === 0 ? nothing("any project") : null}
@@ -180,7 +181,7 @@ export function NeedsYouWorkspace({ host }: { host: HostClient }) {
       body = (
         <>
           {backRow(project.name, groupOf(project))}
-          {items === null ? null : needsYouCount(items) > 0 ? <Groups host={host} projectId={project.id} items={items} /> : nothing(project.name)}
+          {items === null || folds === null ? null : needsYouCount(items) > 0 ? <Groups host={host} projectId={project.id} items={items} folds={folds} onFolds={setFolds} /> : nothing(project.name)}
         </>
       );
     }

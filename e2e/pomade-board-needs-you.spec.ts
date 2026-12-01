@@ -115,7 +115,7 @@ test.describe("“Needs you” at Workspace in a real Pomade", () => {
     await expect.poll(() => rowIds(), { timeout: 1_500 }).toEqual(["P-013"]);
     const p013 = abs(`Projects/delta/private/roadmap/${deltaFile("P-013")}`);
     await writeFile(p013, (await readFile(p013, "utf8")).replace("status: review", "status: delivering"));
-    await expect(p.getByTestId("needs-you-empty")).toContainText("No tickets in review and no new signals in Delta.", { timeout: 1_500 });
+    await expect(p.getByTestId("needs-you-empty")).toContainText("No tickets in review and no signals waiting for you in Delta.", { timeout: 1_500 });
     await expect(p.getByTestId("needs-you-back")).toContainText("Delta");
     await shot(page, "t003-pomade-project-empty");
 

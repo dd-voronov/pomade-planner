@@ -35,7 +35,7 @@ interface CreateFormProps {
   restoreFocus: () => void;
 }
 
-/** The **+** form ([[editing-drag-create]] "Create"): kind, title, parent, priority, and on Signals the source. */
+/** The create form ([[editing-drag-create]] "Create"): kind, title, parent, priority; a signal has title, priority and source — its links are left to triage. */
 export function CreateForm({ anchor, align, column, kinds, initialKind, tickets, nextIds, onSubmit, onClose, restoreFocus }: CreateFormProps) {
   const [kind, setKind] = useState<Kind>(initialKind !== undefined && kinds.includes(initialKind) ? initialKind : (kinds[0] ?? "task"));
   const [title, setTitle] = useState("");
@@ -47,7 +47,7 @@ export function CreateForm({ anchor, align, column, kinds, initialKind, tickets,
   const titleInput = useRef<HTMLInputElement>(null);
   const form = useRef<HTMLFormElement>(null);
 
-  const parentKind = PARENT_KIND[kind];
+  const parentKind = kind === "signal" ? null : PARENT_KIND[kind];
   const candidates = useMemo(() => parentCandidates(tickets, kind), [tickets, kind]);
 
   const submit = async (e?: FormEvent) => {

@@ -16,6 +16,8 @@ export interface ColumnDef {
    */
   placement: "main" | "side";
   startsCollapsed: boolean;
+  /** Why the column refuses every drop, whatever the kind: only someone outside the Board moves tickets there. `null`: drops follow `kinds`. */
+  dropRefusal: string | null;
 }
 
 export interface AreaDef {
@@ -24,23 +26,34 @@ export interface AreaDef {
   kinds: readonly Kind[];
   /** Left to right; `side` columns after every `main` one. */
   columns: readonly ColumnDef[];
+  /**
+   * Where a ticket is created: from the **+** of a column (`column`), or only from one "+ New …"
+   * button in the board's header (`header`), which creates in `createTarget`.
+   */
+  create: "column" | "header";
 }
 
-const column = (status: string, label: string, kinds: readonly Kind[], placement: ColumnDef["placement"] = "main", startsCollapsed = placement === "side"): ColumnDef => ({
+const column = (status: string, label: string, kinds: readonly Kind[], placement: ColumnDef["placement"] = "main", startsCollapsed = placement === "side", dropRefusal: string | null = null): ColumnDef => ({
   status,
   label,
   kinds,
   placement,
   startsCollapsed,
+  dropRefusal,
 });
 
 const S: readonly Kind[] = ["signal"];
+
+/** The drag overlay's refusal over Needs you: the orchestrating session hands a signal back there, never the Owner. */
+export const NEEDS_OWNER_REFUSAL = "Only the session moves a signal to Needs you";
 const P: readonly Kind[] = ["problem"];
 const ET: readonly Kind[] = ["epic", "task"];
 
 /**
- * The default mapping, after [[convention-areas-columns]] "Convention": a signal is new, then
- * triaged (linked to a problem) or dismissed; a problem runs backlog → grooming → planned →
+ * The default mapping, after [[convention-areas-columns]] "Convention": a signal is new, on hold,
+ * delegated (the orchestrating session triages it) or needs-owner (the session hands it back with
+ * a question — "Needs you", which only the session moves a signal into), then triaged or dismissed;
+ * signals are created only from the header's "+ New signal", always as new; a problem runs backlog → grooming → planned →
  * delivering → review → reviewed → done, or dropped / parked; an epic planned → in-progress →
  * review → reviewed → done, or dropped / parked; a task (backlog →) planned → in-progress → review →
  * reviewed → done, or dropped. `reviewed` is the Owner's hand-back: a ticket leaves `review` for it
@@ -51,7 +64,15 @@ export const DEFAULT_AREAS: readonly AreaDef[] = [
     id: "signals",
     label: "Signals",
     kinds: S,
-    columns: [column("new", "New", S), column("triaged", "Triaged", S), column("dismissed", "Dismissed", S, "side")],
+    columns: [
+      column("new", "New", S),
+      column("delegated", "Delegated", S),
+      column("needs-owner", "Needs you", S, "main", false, NEEDS_OWNER_REFUSAL),
+      column("triaged", "Triaged", S),
+      column("on-hold", "On hold", S, "side"),
+      column("dismissed", "Dismissed", S, "side"),
+    ],
+    create: "header",
   },
   {
     id: "problems",
@@ -68,6 +89,7 @@ export const DEFAULT_AREAS: readonly AreaDef[] = [
       column("dropped", "Dropped", P, "side"),
       column("parked", "Parked", P, "side"),
     ],
+    create: "column",
   },
   {
     id: "solutions",
@@ -83,6 +105,7 @@ export const DEFAULT_AREAS: readonly AreaDef[] = [
       column("dropped", "Dropped", ET, "side"),
       column("parked", "Parked", ["epic"], "side"),
     ],
+    create: "column",
   },
 ];
 
@@ -93,7 +116,7 @@ export function defaultAreaId(areas: readonly AreaDef[]): string {
   return areas.some((a) => a.id === DEFAULT_AREA_ID) ? DEFAULT_AREA_ID : (areas[0]?.id ?? "");
 }
 
-/** Statuses that close a ticket: it no longer counts as open. A signal is closed once triaged or dismissed. */
+/** Statuses that close a ticket: it no longer counts as open. A signal is closed once triaged or dismissed; on hold, delegated and needs-owner are open. */
 export const CLOSED_STATUSES: readonly string[] = ["done", "dropped", "parked", "triaged", "dismissed"];
 
 /** Whether a ticket still counts as open. */
@@ -108,14 +131,14 @@ export function areaOf(areas: readonly AreaDef[], kind: Kind): AreaDef | null {
   return areas.find((a) => a.kinds.includes(kind)) ?? null;
 }
 
-/** Whether `column` may hold a ticket of `kind`. */
+/** Whether a drop may put a ticket of `kind` into `column`. */
 export function canTake(column: ColumnDef, kind: Kind): boolean {
-  return column.kinds.includes(kind);
+  return column.dropRefusal === null && column.kinds.includes(kind);
 }
 
-/** Why `column` refuses `kind` — "Tasks can't be in Parked". */
+/** Why `column` refuses a drop of `kind` — "Tasks can't be in Parked", or the column's own `dropRefusal`. */
 export function refusalText(column: ColumnDef, kind: Kind): string {
-  return `${KIND_PLURAL[kind]} can't be in ${column.label}`;
+  return column.dropRefusal ?? `${KIND_PLURAL[kind]} can't be in ${column.label}`;
 }
 
 export interface BoardColumn {
@@ -162,8 +185,8 @@ export function countOpen(areas: readonly AreaDef[], tickets: readonly Ticket[])
 }
 
 /**
- * Where an area's "+ New …" call to action creates: the first column that takes the area's first
- * kind ("+ New signal" → New, "+ New problem" → Backlog, "+ New epic" → Planned).
+ * Where an area's "+ New …" call to action (and a `header` area's button) creates: the first column
+ * that takes the area's first kind ("+ New signal" → New, "+ New problem" → Backlog, "+ New epic" → Planned).
  */
 export function createTarget(area: AreaDef): { column: ColumnDef; kind: Kind } | null {
   const kind = area.kinds[0];

@@ -302,7 +302,7 @@ test.describe("card popover", () => {
 });
 
 test.describe("Signals", () => {
-  test("Signals is the first area: New · Triaged · Dismissed; a card shows ID, title, source and its problem chip", async ({ page }) => {
+  test("Signals is the first area: New · Delegated · Needs you · Triaged, On hold and Dismissed at the side; a card shows ID, title, source and its problem chip", async ({ page }) => {
     const app = await openBoard(page, "alpha");
     expect(await app.getByTestId("area-switcher").getByRole("tab").evaluateAll((els) => els.map((e) => e.getAttribute("data-testid")))).toEqual(["area-signals", "area-problems", "area-solutions"]);
     await expect(app.getByTestId("area-problems")).toHaveAttribute("aria-selected", "true");
@@ -310,7 +310,10 @@ test.describe("Signals", () => {
     await app.getByTestId("area-signals").click();
     expect(await app.getByTestId("column").evaluateAll((els) => els.map((e) => [e.getAttribute("data-status"), e.getAttribute("data-collapsed")]))).toEqual([
       ["new", "false"],
+      ["delegated", "false"],
+      ["needs-owner", "false"],
       ["triaged", "false"],
+      ["on-hold", "true"],
       ["dismissed", "true"],
     ]);
     await expect(app.getByTestId("area-signals")).toContainText("2");
@@ -373,13 +376,15 @@ test.describe("Signals", () => {
     await expect(column(app, "new").locator('[data-id="S-001"]')).toBeVisible();
     expect(await readFile(page, path)).toBe(before);
 
-    // Keyboard drag this time: Space, →, Space.
+    // Keyboard drag this time: Space, → past Delegated and Needs you, Space.
     await card(app, "S-001").focus();
     await page.keyboard.press("Space");
     await expect(app.getByTestId("card-overlay")).toBeVisible();
     await app.locator("html").evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
-    await page.keyboard.press("ArrowRight");
-    await expect(column(app, "triaged")).toHaveAttribute("data-over", "true");
+    for (const status of ["delegated", "needs-owner", "triaged"]) {
+      await page.keyboard.press("ArrowRight");
+      await expect(column(app, status)).toHaveAttribute("data-over", "true");
+    }
     await page.keyboard.press("Space");
     await expect(app.getByTestId("triage-picker")).toBeVisible();
     await app.getByTestId("triage-skip").click();
@@ -423,7 +428,7 @@ test.describe("Needs you", () => {
       await writeFile(page, path, (await readFile(page, path)).replace(`status: ${from}`, `status: ${to}`));
     }
     await expect(app.getByTestId("needs-you-empty")).toBeVisible({ timeout: 1_000 });
-    await expect(app.getByTestId("needs-you-empty")).toContainText("No tickets in review and no new signals in Alpha.");
+    await expect(app.getByTestId("needs-you-empty")).toContainText("No tickets in review and no signals waiting for you in Alpha.");
     await shot(page, "e002-fake-needs-you-empty");
   });
 

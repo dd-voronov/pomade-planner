@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import type { HostClient } from "pomade-kit/sdk";
 import { WORKSPACE_PROJECT_ID, type JsonValue } from "pomade-kit/protocol";
 
+import { useAppState } from "../core/app-state";
 import { EmptyState } from "../core/EmptyState";
 import { GearGlyph } from "../core/glyphs";
 import { OPEN_HINT_PANEL, OPEN_HINT_TAB } from "../core/hints";
@@ -48,7 +49,7 @@ import { usePlannerItems, usePlannerSettings } from "./usePlannerData";
 import type { AddedAsk } from "./useAddedItem";
 import { useAttention } from "./useAttention";
 import { useOpenItem, type ItemAsk } from "./useOpenItem";
-import { useAppState, useDailyNoteCreation } from "./usePlannerState";
+import { useDailyNoteCreation } from "./usePlannerState";
 import { useFolderReconciliation, useProjectList, type ProjectList } from "./useProjects";
 import { DueTodayChip, FilterMenu, MixBar, OnlyProjectBar, type FilterOption } from "./ViewBars";
 import { archiveItem, completeRecurring, resolveThought, restoreItem, saveSettings, tickTask, trashFiles, WriteError } from "./write";

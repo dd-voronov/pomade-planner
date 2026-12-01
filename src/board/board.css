@@ -31,6 +31,10 @@
   min-width: 0;
 }
 
+.board__create {
+  flex: none;
+}
+
 /* The project's ⋯ menu and the gear of the settings page, as close as the Planner's header actions. */
 .board__actions {
   display: flex;
@@ -1053,17 +1057,47 @@
 }
 
 .ny-group__title {
+  margin: 0;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+}
+
+.ny-group__toggle {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
+  width: 100%;
   height: 20px;
   margin: 0;
   padding: 0 var(--space-1);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
   color: var(--text-faint);
-  font-size: var(--fs-xs);
-  font-weight: var(--fw-semibold);
+  font: inherit;
   letter-spacing: 0.06em;
+  text-align: left;
   text-transform: uppercase;
+  cursor: pointer;
+  user-select: none;
+}
+
+.ny-group__toggle:hover {
+  color: var(--text-muted);
+}
+
+.ny-group__toggle:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--focus-ring);
+}
+
+.ny-group__fold {
+  flex: none;
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.ny-group--folded .ny-group__fold {
+  transform: rotate(-90deg);
 }
 
 .ny-group__count {

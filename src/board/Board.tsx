@@ -55,6 +55,9 @@ const rectOf = (el: Element): Rect => {
 const cardSelector = (path: string) => `[data-testid="card"][data-path="${CSS.escape(path)}"]`;
 const focusSelector = (selector: string) => () => document.querySelector<HTMLElement>(selector)?.focus();
 
+/** Whether a drop of `ticket` on `column` is refused; its own column never is (the drop does nothing). */
+const refuses = (column: ColumnDef, ticket: Ticket): boolean => column.status !== ticket.status && !canTake(column, ticket.kind);
+
 /** "New epic or task", "New signal". */
 const createLabel = (kinds: readonly Kind[]): string => `New ${kinds.map((k) => KIND_NAME[k].toLowerCase()).join(" or ")}`;
 
@@ -276,12 +279,14 @@ export function Board(props: BoardProps) {
         key={column.def.status}
         column={column}
         collapsed={collapsed}
-        refused={dragging !== null && !canTake(column.def, dragging.kind)}
+        refused={dragging !== null && refuses(column.def, dragging)}
         onExpand={() => setView(setCollapsed(view, area.id, column.def, false))}
         onCollapse={collapsible ? () => setView(setCollapsed(view, area.id, column.def, true)) : null}
         createLabel={createLabel(creatableKinds(area, column.def))}
-        onCreate={(button) =>
-          openCreate(column.def, button, `[data-testid="column"][data-status="${CSS.escape(column.def.status)}"] [data-testid="column-add"]`, "end")
+        onCreate={
+          area.create === "column"
+            ? (button) => openCreate(column.def, button, `[data-testid="column"][data-status="${CSS.escape(column.def.status)}"] [data-testid="column-add"]`, "end")
+            : null
         }
       >
         {column.cards.map((ticket) => (
@@ -323,6 +328,16 @@ export function Board(props: BoardProps) {
           <span className="board__location" data-testid="backlog-location" title={location.path}>
             {location.relative === "" ? project.name : location.relative}
           </span>
+          {area.create === "header" && cta ? (
+            <button
+              type="button"
+              className="btn btn--sm btn--primary board__create"
+              data-testid="board-create"
+              onClick={(e) => openCreate(cta.column, e.currentTarget, '[data-testid="board-create"]', "end", cta.kind)}
+            >
+              + {createLabel([cta.kind])}
+            </button>
+          ) : null}
           <div className="board__actions">
             <BoardMenu moveDone={settings.moveDoneToDoneFolder} onToggleMoveDone={props.onToggleMoveDone} onChangeFolder={props.onChangeFolder} />
             <button type="button" className="icon-btn" aria-label="Settings" data-tip="Settings" data-testid="board-settings" onClick={props.onShowSettings}>
@@ -369,7 +384,7 @@ export function Board(props: BoardProps) {
         )}
         <DragOverlay dropAnimation={null}>
           {dragging ? (
-            <CardOverlay ticket={dragging} solutions={solutions} refusal={over && !canTake(over, dragging.kind) ? refusalText(over, dragging.kind) : null} />
+            <CardOverlay ticket={dragging} solutions={solutions} refusal={over && refuses(over, dragging) ? refusalText(over, dragging.kind) : null} />
           ) : null}
         </DragOverlay>
       </DndContext>
