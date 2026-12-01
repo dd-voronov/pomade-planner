@@ -36,7 +36,7 @@ Every shortcut and mouse modifier of the Planner and the Board, grouped by where
 | a Planner row's title or the daily note's card, in the panel | Click: open in the Planner tab · ⌘-click: open the file in the editor · Right-click or Shift+F10: more actions |
 | the same, in the tab | Click: open here · ⌘-click: open the file in the editor · Right-click or Shift+F10: more actions |
 | a row's box in select mode | ⇧-click or ⇧Space: select the range from the last one · ↑ ↓: the next row |
-| a Board card | Click: open the file · Drag, or Space then ← →: change the status · Right-click or Shift+F10: priority and parent |
+| a Board card | Click: open the file · Drag, or Space then ← →: change the status · Right-click or Shift+F10: priority, parent or links |
 | a group heading | Fold (←) / Unfold (→) |
 
 A row's title shows no slow tip while its menu is open or in select mode; no Board card shows one
@@ -171,7 +171,7 @@ Also the **+ Add from…** mix-in picker.
 | ← → while lifted | move it one column |
 | Space or Enter while lifted | drops it |
 | Esc while lifted | cancels the drag |
-| right-click, the context-menu key, or Shift+F10 | opens the card popover (priority, parent) |
+| right-click, the context-menu key, or Shift+F10 | opens the card popover (priority; a parent, or a signal's links read-only) |
 | rest the pointer 1 s on a card, or focus it | its slow tip: click, drag, keyboard drag and the popover's keys; none while a card is lifted |
 | click a collapsed column | expands it |
 | ‹ in a column's header | collapses it (Done, Dropped, Parked, Dismissed) |
@@ -183,11 +183,15 @@ Also the **+ Add from…** mix-in picker.
 |---|---|
 | ← → on Priority (or Kind) | picks it; in the popover, written at once |
 | typing in the parent search | filters by ID and title |
-| ↑ ↓ in the parent list | **create form:** moves the choice. **popover, triage:** highlights |
-| Enter in the parent list | **popover, triage:** picks the highlighted parent |
-| Page Up / Page Down in the parent list | first / last option |
+| ↑ ↓ in the parent list | **create form:** moves the choice. **popover:** highlights |
+| Enter in the parent list | **popover:** picks the highlighted parent |
+| Page Up / Page Down in a list | first / last option |
+| typing in the Triage dialog's search | filters the tab's list by ID and title |
+| ↑ ↓ in the Triage dialog's list | highlights |
+| Enter or a click in the Triage dialog's list | toggles the link ✓; in Duplicate of, picks the signal |
+| Esc in the Duplicate of list | back to the links |
 | Enter in the create form | creates the ticket (from any field) |
-| Esc, click outside | closes; a triage drop is cancelled, nothing written |
+| Esc, click outside | closes; in the Triage dialog, cancels the drop and writes nothing |
 | Esc in the Board tab's ⋯ menu | closes it |
 
 ## Board — Needs you

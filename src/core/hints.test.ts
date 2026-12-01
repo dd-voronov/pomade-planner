@@ -8,7 +8,7 @@ describe("the hints of the mechanics no control shows", () => {
   it("say what they say, word for word", () => {
     expect(OPEN_HINT_PANEL).toBe("Click: open in the Planner tab · ⌘-click: open the file in the editor · Right-click or Shift+F10: more actions");
     expect(OPEN_HINT_TAB).toBe("Click: open here · ⌘-click: open the file in the editor · Right-click or Shift+F10: more actions");
-    expect(CARD_HINT).toBe("Click: open the file · Drag, or Space then ← →: change the status · Right-click or Shift+F10: priority and parent");
+    expect(CARD_HINT).toBe("Click: open the file · Drag, or Space then ← →: change the status · Right-click or Shift+F10: priority, parent or links");
     expect(SELECT_ROW_HINT).toBe("⇧-click or ⇧Space: select the range from the last one · ↑ ↓: the next row");
     expect(DATE_FIELD_HINT).toBe("A date or a phrase: today, fri, +3d, nov 20");
   });

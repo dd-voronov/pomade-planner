@@ -101,9 +101,10 @@ next free ID, and "Needs you" in the side panel.
 - [[backlog-location]] — the backlog folder from the workspace's default or a per-project choice,
   the settings page that edits both (and the reporter), every board following a change, live even
   while missing, and the Workspace project chooser with its counts.
-- [[convention-areas-columns]] — the ticket convention and the `signal` kind, the fixed areas and
+- [[convention-areas-columns]] — the ticket convention and the `signal` kind with its links, the fixed areas and
   columns, the Unreadable strip, empty areas, cards and their order.
-- [[editing-drag-create]] — drag as a status write (never over a newer file), `done/` moves, signal
-  triage, the card popover, the parent list, and creating a ticket: ID, file name, text.
-- [[needs-you]] — tickets in review and new signals for the active project, and the three-level
-  panel at Workspace.
+- [[editing-drag-create]] — drag as a status write (never over a newer file), `done/` moves, the
+  Triage dialog that writes a signal's links and duplicate, the card popover, the parent list, and
+  creating a ticket: ID, file name, text.
+- [[needs-you]] — tickets in review, signals that need you and new signals for the active
+  project, groups that fold per project, and the three-level panel at Workspace.

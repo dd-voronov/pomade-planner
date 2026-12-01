@@ -1,7 +1,7 @@
 ---
 doc: docs/modules/board/needs-you.md
 audience: engineers, product
-holds: tickets in review and new signals for the active project, and the three-level panel at Workspace. 
+holds: tickets in review, signals that need you and new signals for the active project, groups that fold per project, and the three-level panel at Workspace
 kind: reference
 ---
 
@@ -9,22 +9,25 @@ kind: reference
 
 **Module:** `board` · **UI:** the side panel of the Board strip icon · **Code:**
 `src/board/NeedsYouPanel.tsx`, `src/board/NeedsYouWorkspace.tsx`, `src/board/NeedsYouGroups.tsx`,
-`src/board/model/needs-you.ts`, `src/board/useBoardData.ts` · **e2e:** `board-manage-fake.spec.ts`,
-`board-needs-you-fake.spec.ts`, `pomade-board-manage.spec.ts`, `pomade-board-needs-you.spec.ts`,
+`src/board/model/needs-you.ts`, `src/core/app-state.ts`, `src/board/useBoardData.ts` · **e2e:** `board-manage-fake.spec.ts`,
+`board-needs-you-fake.spec.ts`, `board-signals-fake.spec.ts`, `pomade-board-manage.spec.ts`, `pomade-board-needs-you.spec.ts`,
 `pomade-project-removed.spec.ts` · **Unit:** `src/board/model/needs-you.test.ts` · **Contract:**
 `../Pomade/docs/HOST-API.md` §1 `strip` (`action: "both"`, `panelRoute`)
 
 ## What it does
 
 The Board icon opens the board in a tab **and** fills the side panel with "Needs you": the tickets
-waiting on the user's review and the signals not yet triaged — for the active project, or across the
-workspace at Workspace. It is live, so it doubles as an inbox.
+waiting on the user's review, the signals the orchestrating session handed back with a question,
+and the signals not yet looked at — for the active project, or across the workspace at Workspace. It is live, so it doubles as an inbox.
 
 ## Inside a project
 
-`needsYou(tickets)`: tickets in `review` (any kind: a problem, an epic or a task) and signals in `new`, as two groups ("In review",
-"New signals"), each ordered by priority then ID (`compareTickets`); a group with nothing is left
-out, and with nothing at all the panel says "Nothing needs you". A ticket in `reviewed` is not
+`needsYou(tickets)`, three groups in this order (`GROUPS`): **In review** — tickets in `review`, any
+kind (a problem, an epic or a task); **Signals need you** — signals in `needs-owner` (`needsOwner`);
+**New signals** — signals in `new`. Each is ordered by priority then ID (`compareTickets`); a group
+with nothing is left out, and with nothing at all the panel says "Nothing needs you" ("No tickets in
+review and no signals waiting for you in <project>.", `nothingText`). Signals on hold or delegated
+are not listed. A ticket in `reviewed` is not
 listed: the Owner handed it back, so it waits on the orchestrating session
 ([[convention-areas-columns]] "Areas and columns") — a card moved from Review to Reviewed leaves the
 panel and the "in review" counts, and stays in the open count. A project without a backlog folder
@@ -32,16 +35,27 @@ says so ("No backlog found"). A row shows kind badge, ID, priority and title; a 
 ticket in an editor tab of its project. The panel follows the active project and updates within ~1 s
 of any file change ([[file-model]] "Live from disk").
 
+## Folding groups
+
+A group's title is a button with a fold chevron (tooltip "Fold new signals" / "Show new signals");
+a click folds or unfolds its rows, and a folded group keeps its title and count. Folds are kept per
+project (`Folds`: project id → folded group ids; `setFolded`, `isFolded`) as one machine-local app
+state key, `board.needs-you.folds` (`FOLDS_KEY`, `parseFolds` drops anything that is not a known
+group), read and followed through the other frames by `useAppState` (`src/core/app-state.ts`,
+`useNeedsYouFolds`). A project's folds are one set: its panel inside the project and its section
+at Workspace — All projects, or the project opened — fold together, and they survive a restart
+([[settings-and-state]] "Machine-local state"). The groups render once the folds are read.
+
 ## At Workspace
 
 `NeedsYouWorkspace`, three levels (`Level`):
 
 - **The list** — where it opens. **All projects** first, with the total, then every project with
   something waiting, in sidebar order with its group; each row carries its counts in the chooser's
-  words ("2 in review · 1 new signal", `needsYouParts`; [[backlog-location]] "At Workspace: the project chooser").
+  words ("1 in review · 1 signal needs you · 2 new signals", `needsYouParts`; [[backlog-location]] "At Workspace: the project chooser").
   Projects with nothing waiting or without a backlog are left out (`waitingProjects`); with nothing
   anywhere the panel says "Nothing needs you" and shows no row.
-- **A project** — a click on its row: that project's two groups, as the panel shows them inside the
+- **A project** — a click on its row: that project's groups, as the panel shows them inside the
   project. A project that empties while open says "Nothing needs you".
 - **All projects** — every project's groups as one list, one section per project in list order.
 

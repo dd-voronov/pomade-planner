@@ -104,7 +104,7 @@ project's folder added, changed or removed, re-point every open board without a 
 With no active project the Board tab shows **Choose a project** (`ProjectChooser`): every project
 whose backlog resolves, in sidebar order with its group, each with its count of open tickets (not
 done, dropped, parked, triaged or dismissed — `isOpen`) and what needs you there ("14 open · 2 in
-review · 1 new signal", [[needs-you]]). Counts update live. The project list re-reads on
+review · 1 signal needs you · 1 new signal", [[needs-you]]). Counts update live. The project list re-reads on
 `project.created` / `renamed` / `updated` / `removed` and when the workspace's default folder
 changes (`useCandidates`), so a project removed from the workspace leaves the list at once. A
 click opens that project's Board tab (`tabs.openApp` at `board`). A Board tab whose project is

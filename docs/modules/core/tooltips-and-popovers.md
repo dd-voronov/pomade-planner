@@ -8,7 +8,7 @@ kind: reference
 # Tooltips and popovers — placed inside the frame
 
 **Module:** `core` · **UI:** every icon-only control of both apps; the Board's create form, card
-popover, triage picker and the settings page's project picker; the Planner's row menu, mix-in picker and All's filter
+popover, Triage dialog and the settings page's project picker; the Planner's row menu, mix-in picker and All's filter
 menus · **Code:** `src/core/Tips.tsx`, `src/core/tips.css`,
 `src/core/Popover.tsx`, `src/core/place.ts`, `src/core/hints.ts` · **e2e:** `tips-fake.spec.ts`, `pomade-tips.spec.ts`,
 `board-manage-fake.spec.ts` · **Unit:** `src/core/place.test.ts`, `src/core/hints.test.ts`
@@ -65,7 +65,7 @@ start key).
 |---|---|---|
 | `OPEN_HINT_PANEL` | Click: open in the Planner tab · ⌘-click: open the file in the editor · Right-click or Shift+F10: more actions | a Planner row's title and the daily-note card in the panel (slow) |
 | `OPEN_HINT_TAB` | Click: open here · ⌘-click: open the file in the editor · Right-click or Shift+F10: more actions | the same in the tab (slow) |
-| `CARD_HINT` | Click: open the file · Drag, or Space then ← →: change the status · Right-click or Shift+F10: priority and parent | a Board card (slow) |
+| `CARD_HINT` | Click: open the file · Drag, or Space then ← →: change the status · Right-click or Shift+F10: priority, parent or links | a Board card (slow) |
 | `SELECT_ROW_HINT` | ⇧-click or ⇧Space: select the range from the last one · ↑ ↓: the next row | a row's box in select mode (slow) |
 | `DATE_FIELD_HINT` | A date or a phrase: today, fri, +3d, nov 20 | **Do on** and **Deadline** (add form and compact view, `NotedInput`), **Start** and **End** (`RepeatEditor`) |
 
@@ -94,7 +94,7 @@ element marked `data-autofocus`, else the first focusable one.
 side with more room with its height capped (it scrolls inside); aligned to the anchor's start or
 end, shifted left at the right edge, narrower than a narrow frame. `role` is "dialog" or "menu".
 
-Users: the Board's create form, card popover and triage picker ([[editing-drag-create]]) and its
+Users: the Board's create form, card popover and Triage dialog ([[editing-drag-create]]) and its
 settings page's project picker ([[backlog-location]] "Settings page"); the Planner's row menu, "+ Add from…" mix-in picker and All's filter
 menus (`ViewBars.tsx`, [[views]]). The Board tab's ⋯ menu is not one: it has its own scrim and Escape
 handling and does not close with the window's `blur`.

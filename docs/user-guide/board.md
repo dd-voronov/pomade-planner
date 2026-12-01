@@ -1,7 +1,7 @@
 ---
 doc: docs/user-guide/board.md
 audience: users
-holds: using the Board — the backlog location, areas and columns, dragging, the card popover, creating tickets, triaging signals, Needs you
+holds: using the Board — the backlog location, areas and columns, dragging, the card popover, creating tickets, triaging signals in the Triage dialog, Needs you
 kind: reference
 ---
 
@@ -23,7 +23,7 @@ them needs the others. The file format is in [Files and format](files-and-format
 - [Areas and columns](#areas-and-columns)
 - [Cards](#cards)
 - [Dragging: changing a status](#dragging-changing-a-status)
-- [The card popover: priority and parent](#the-card-popover-priority-and-parent)
+- [The card popover: priority, parent or links](#the-card-popover-priority-parent-or-links)
 - [Creating tickets](#creating-tickets)
 - [Triaging signals](#triaging-signals)
 - [Needs you](#needs-you)
@@ -47,7 +47,8 @@ them needs the others. The file format is in [Files and format](files-and-format
 - Files without a known `kind:` (`BACKLOG.md`, `PLAN.md`, lists) are ignored. The Board never
   edits them.
 
-The header shows the backlog folder (`private/roadmap`) at the right, then **⋯** and **⚙**.
+The header shows the backlog folder (`private/roadmap`) at the right, then — on Signals — **+ New
+signal**, then **⋯** and **⚙**.
 
 ## Areas and columns
 
@@ -56,15 +57,19 @@ The switcher at the top picks an area; areas never mix. Each tab shows the area'
 
 | Area | Kinds | Columns | Collapsed at the side |
 |---|---|---|---|
-| **Signals** | signal | New · Triaged | Dismissed |
+| **Signals** | signal | New · Delegated · Needs you · Triaged | On hold · Dismissed |
 | **Problems** | problem | Backlog · Grooming · Planned · Delivering · Review · Reviewed · Done | Dropped · Parked |
 | **Solutions** | epic, task | Backlog · Planned · In progress · Review · Reviewed · Done | Dropped · Parked |
 
-- **Done** starts collapsed; Dropped, Parked and Dismissed are narrow collapsed columns at the right.
+- **Done** starts collapsed; Dropped, Parked, On hold and Dismissed are narrow collapsed columns at the right.
   A collapsed column shows its label and count — click it to expand; an expanded one collapses again
   from the ‹ in its header.
 - A kind can only be dropped where the convention allows it: on Solutions, **Backlog** takes tasks
   only and **Parked** epics only; **Review** and **Reviewed** take both.
+- **Signals:** a signal is raised in **New**. **On hold** — its triage waits on something outside;
+  **Delegated** — the orchestrating session triages it; **Needs you** — the session handed it back
+  with a question for you (`status: needs-owner`). Only the session moves a signal into Needs you: a
+  drop there is refused ("Only the session moves a signal to Needs you"); drag it out as usual.
 - **Review** holds what waits for you; **Reviewed** is where you hand a ticket back. Drag a card
   from Review to Reviewed when you are finished with it: its file gets `status: reviewed`, it leaves
   [Needs you](#needs-you), and it still counts as open.
@@ -85,10 +90,12 @@ a status with no column ("status “wip” has no column — open to fix"). Clic
 | kind badge | P (problem), E (epic), T (task), S (signal) |
 | ID, title, priority | priority P0–P3, coloured by level |
 | reporter | who raised it (`reporter:`), quiet, before the priority: `d.voronov`; ✦ `claude` when an agent filed it on its own; nothing when the file has none |
-| parent chip | a task's epic (`E-017`) on Solutions; a signal's problem (`P-012`) |
+| parent chip | a task's epic (`E-017`) on Solutions |
+| link chips | a signal's links: "= S-007" first when it duplicates a signal, then its problems (violet) and its epics and tasks (blue), at most three, then "+N" |
 | source | a signal's "from session-2026-11-09" |
 
-On Solutions, epic cards are wider and tinted; task cards are inset.
+On Solutions, epic cards are wider and tinted; task cards are inset. Click "= S-007" on a signal
+card to open that signal's file instead of the card's.
 
 **Click** a card (or Enter on a focused one) to open its file in a Pomade editor tab, in the board's
 project. Title, body and every other field are edited there.
@@ -112,14 +119,16 @@ Drag a card to another column. The Board writes two frontmatter lines — `statu
 - Keyboard: Tab to a card, **Space** lifts it, **← →** move it a column, **Space** or **Enter** drops,
   **Esc** cancels.
 
-## The card popover: priority and parent
+## The card popover: priority, parent or links
 
 Right-click a card (or the context-menu key, or Shift+F10 on a focused card); rest the pointer on a card for a second and its tooltip lists these keys. Its head shows the ID,
 the title and the reporter.
 
 - **Priority** — P0 · P1 · P2 · P3.
-- **Parent** — an epic's problem (`problem:`), a task's epic (`epic:`), a signal's problem
-  (`problem:`). Problems have none. **No epic** / **No problem** removes the key.
+- **Parent** — an epic's problem (`problem:`), a task's epic (`epic:`). Problems have none.
+  **No epic** / **No problem** removes the key.
+- **Links** (a signal) — shown read-only, "None" when it has none; set them by
+  [triaging](#triaging-signals).
 
 Each pick is written at once (that key and `updated:`), with the same "never over a newer file"
 check. The popover stays open for the next change; Esc or a click outside closes it.
@@ -130,19 +139,22 @@ match).
 
 ## Creating tickets
 
-**+** in an open column's header (tooltip "New task in Planned", "New epic or task in Planned")
-opens a form under it. Its head shows the ID it will take and the column: "T-014 · Planned".
+On Problems and Solutions, **+** in an open column's header (tooltip "New task in Planned", "New
+epic or task in Planned") opens a form under it. On Signals the columns have no **+**: **+ New
+signal** at the top right of the header opens the form, and the signal lands in **New**. The
+form's head shows the ID it will take and the column: "T-014 · Planned".
 
 | Field | |
 |---|---|
 | **Kind** | Epic / Task where the column takes both; fixed elsewhere |
 | **Title** | required |
-| **Problem** / **Epic** | optional parent; typing picks the first match, ↑ ↓ move |
+| **Problem** / **Epic** | optional parent of an epic or a task; typing picks the first match, ↑ ↓ move |
 | **Priority** | P0–P3, default P2 |
-| **Source** | Signals only; optional — empty, no `source:` is written |
+| **Source** | signals only; optional — empty, no `source:` is written |
 
+A signal's form has Title, Priority and Source; its links are set when you triage it.
 Enter (from any field) or **Create task** creates; Esc or **Cancel** closes and focus returns to
-the **+**. The new file opens in an editor tab; its card appears with the next read.
+the button that opened it. The new file opens in an editor tab; its card appears with the next read.
 
 - **ID:** the highest number of that kind's prefix (`P`, `E`, `T`, `S`) among the backlog folder's
   and `done/`'s files — by file name and by `id:` — plus one, zero-padded to 3 (`T-999` → `T-1000`).
@@ -157,29 +169,42 @@ the **+**. The new file opens in an editor tab; its card appears with the next r
 
 ## Triaging signals
 
-Dropping a signal without a `problem:` on **Triaged** first asks **"Which problem is it evidence
-for?"** under the Triaged header:
+Dropping a signal on **Triaged** opens the **Triage dialog** under the Triaged header: "Triage
+S-016" with the signal's ID and title, filled with the links it already has.
 
-- pick a problem → writes `status: triaged`, `problem:` and `updated:`;
-- **Skip — triage without one** → `status` and `updated` only;
-- **Cancel**, Esc or a click outside → the drop is cancelled, nothing written.
-
-A signal that already has a problem is triaged without asking.
+- **Links** — what the signal bears on, any number or none: the chosen ones as chips with ×, then a
+  search list with two tabs, **Problems** and **Epics & tasks**. Open items come first; done,
+  dropped and parked ones are dimmed at the bottom with their status. Type to filter by ID or
+  title; ↑ ↓ move, a click or **Enter** toggles the ✓.
+- **Duplicate of a signal…** — pick the signal this one repeats (open ones first, triaged and
+  dismissed ones dimmed). Its chip shows with its title, and its problems, epics and tasks replace
+  your links once ("Copied from S-014 once. Edit freely — S-014 stays as it is."); edit them freely.
+  × on its chip removes the duplicate and keeps the links. **Esc** in that list goes back.
+- **Triage without links** (nothing linked) or **Triage** writes `status: triaged`, `problem:` and
+  `solution:` — one ID, or a list like `[P-012, P-014]`; the key removed when there is none —
+  `duplicate_of:` when set, and `updated:`, with the usual "never over a newer file" check. The
+  other signal's file is never touched.
+- **Cancel**, **Esc** or a click outside puts the card back; nothing is written.
 
 ## Needs you
 
-The Board icon's side panel. Inside a project: two groups, **In review** (tickets of any kind with
-`status: review`) and **New signals** (`status: new`), each by priority then ID. Empty groups are left
-out; with nothing at all: "Nothing needs you". A ticket you moved to **Reviewed** is not listed. A row shows kind badge, ID, priority and title; click
+The Board icon's side panel. Inside a project, three groups: **In review** (tickets of any kind
+with `status: review`), **Signals need you** (signals the session handed back, `status:
+needs-owner`) and **New signals** (`status: new`), each by priority then ID. Signals on hold or
+delegated are not listed. Empty groups are left out; with nothing at all: "Nothing needs you". A ticket you moved to **Reviewed** is not listed. A row shows kind badge, ID, priority and title; click
 it to open the ticket in an editor tab. It follows the active project and updates within about a
 second. A project without a backlog folder: "No backlog found … Choose one on its Board."
+
+Click a group's title to fold its rows; the title keeps the count. Folds are kept per project —
+the same in its panel and in its section at Workspace — and stay after a restart.
 
 **At Workspace** the panel has three levels:
 
 1. **The list** (where it opens) — **All projects** with the total, then every project with
-   something waiting, in sidebar order with its group and counts ("2 in review · 1 new signal").
+   something waiting, in sidebar order with its group and counts ("1 in review · 1 signal needs
+   you · 2 new signals").
    Projects with nothing waiting or no backlog are left out.
-2. **A project** — click its row: that project's two groups.
+2. **A project** — click its row: that project's groups.
 3. **All projects** — every project's groups, one section per project.
 
 An opened level starts with a back row naming it; click it to return to the list. Opening a ticket
@@ -190,6 +215,6 @@ time you come back to Workspace.
 
 With no active project the Board tab shows **"Choose a project"**: every project whose backlog
 resolves, in sidebar order with its group, each with its open count (not done, dropped, parked,
-triaged or dismissed — a reviewed ticket is open) and what needs you — "14 open · 2 in review · 1
-new signal". Counts are live; a project removed from the workspace leaves the list at once. Click a
+triaged or dismissed — a reviewed ticket is open, and so is a signal on hold, delegated or in
+Needs you) and what needs you — "14 open · 2 in review · 1 signal needs you · 1 new signal". Counts are live; a project removed from the workspace leaves the list at once. Click a
 project to open its board.

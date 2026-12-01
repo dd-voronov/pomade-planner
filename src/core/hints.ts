@@ -12,7 +12,7 @@ export const OPEN_HINT_PANEL = `Click: open in the Planner tab · ⌘-click: ope
 export const OPEN_HINT_TAB = `Click: open here · ⌘-click: open the file in the editor · ${MENU_KEYS}: more actions`;
 
 /** A Board card: open, move by pointer or keyboard, and its popover. */
-export const CARD_HINT = `Click: open the file · Drag, or Space then ← →: change the status · ${MENU_KEYS}: priority and parent`;
+export const CARD_HINT = `Click: open the file · Drag, or Space then ← →: change the status · ${MENU_KEYS}: priority, parent or links`;
 
 /** A row's box in select mode: the range, and walking the boxes. */
 export const SELECT_ROW_HINT = "⇧-click or ⇧Space: select the range from the last one · ↑ ↓: the next row";

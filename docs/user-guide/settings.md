@@ -15,7 +15,7 @@ Each app keeps its own data and reads no other's. Three places:
 |---|---|---|
 | `<workspace>/Apps/<app id>/settings.json` | the app's settings | with the workspace (git) |
 | Pomade's per-project app settings (in the workspace config) | the Board's per-project choices | with the workspace |
-| `<Pomade user data>/app-state/<app id>/` | view state: selected views, filters, pins, collapsed columns, the last summary day | no — this Mac only |
+| `<Pomade user data>/app-state/<app id>/` | view state: selected views, filters, pins, folded groups, collapsed columns, the last summary day | no — this Mac only |
 
 Item and ticket files never hold view state.
 
@@ -77,7 +77,8 @@ Example `Apps/pomade-board/settings.json`:
 ```
 
 **Machine-local state** (`app-state/pomade-board/`): `board.view.<project id>` — the selected area
-and the columns you expanded or collapsed.
+and the columns you expanded or collapsed; `board.needs-you.folds` — the Needs you groups you
+folded, per project.
 
 ## Rules for both settings files
 

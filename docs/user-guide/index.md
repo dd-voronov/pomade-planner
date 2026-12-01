@@ -18,8 +18,10 @@ Two Pomade apps, each installed and removed on its own; neither needs the other.
 - **Board** — a kanban over a project's backlog folder (`private/roadmap/` by default, set on the
   Board's settings page for the workspace or per project): one ticket per
   Markdown file, in three areas — Signals, Problems, Solutions. Dragging a card changes its
-  `status:`; **+** on a column creates a ticket with the next free ID; right-click sets priority
-  and parent. The Board icon also opens "Needs you": tickets in review and new signals.
+  `status:`; **+** on a column (on Signals, **+ New signal**) creates a ticket with the next free
+  ID; dropping a signal on Triaged opens the Triage dialog for its links; right-click sets priority
+  and parent. The Board icon also opens "Needs you": tickets in review, signals that need you and
+  new signals.
 
 Both apps treat the file on disk as the truth: edits made anywhere (Pomade's editor, Obsidian, git,
 an agent) show within about a second, and the apps write only the frontmatter keys they change.
@@ -33,8 +35,8 @@ an agent) show within about a second, and the apps write only the frontmatter ke
   the item's compact view, recurring rules, daily notes and the template, pins, projects and
   mix-ins, select mode, the badge and morning summary, and the `pomade-planner today` command.
 - [Board](board.md) — where the backlog is, areas and columns, dragging, the card popover, creating
-  tickets and how IDs are picked, triaging signals, the "Needs you" panel and the Workspace project
-  list.
+  tickets and how IDs are picked, triaging signals in the Triage dialog, the "Needs you" panel and
+  the Workspace project list.
 - [Keyboard and mouse](shortcuts.md) — every shortcut and mouse modifier of both apps, grouped by
   where it works.
 - [Settings and data](settings.md) — every setting of the Planner's and the Board's settings

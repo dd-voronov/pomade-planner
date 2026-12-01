@@ -461,7 +461,7 @@ test.describe("the controls' hints are the Planner's tooltip (T-018)", () => {
   });
 });
 
-const CARD_HINT = "Click: open the file · Drag, or Space then ← →: change the status · Right-click or Shift+F10: priority and parent";
+const CARD_HINT = "Click: open the file · Drag, or Space then ← →: change the status · Right-click or Shift+F10: priority, parent or links";
 const SELECT_ROW_HINT = "⇧-click or ⇧Space: select the range from the last one · ↑ ↓: the next row";
 const DATE_HINT = "A date or a phrase: today, fri, +3d, nov 20";
 

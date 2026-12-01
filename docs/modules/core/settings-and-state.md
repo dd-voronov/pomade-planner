@@ -12,9 +12,9 @@ settings page and its tab's ⋯ menu ([[backlog-location]]) · **Code:** `src/co
 `src/core/live-settings.ts`, `src/core/SettingsShell.tsx`, `src/core/settings.css`,
 `src/planner/model/settings.ts`, `src/planner/model/view-state.ts`, `src/planner/model/pins.ts`,
 `src/planner/model/folds.ts`, `src/planner/model/daily.ts`, `src/planner/model/attention.ts`,
-`src/planner/usePlannerState.ts`, `src/planner/clock.ts`, `src/planner/write.ts` (`saveSettings`,
+`src/core/app-state.ts`, `src/planner/usePlannerState.ts`, `src/planner/clock.ts`, `src/planner/write.ts` (`saveSettings`,
 `saveProjectFolders`), `src/board/model/settings.ts`, `src/board/model/view-state.ts`,
-`src/board/useBoardData.ts`, `src/board/write.ts` (`saveSyncedSettings`, `setBacklogFolder`),
+`src/board/model/needs-you.ts` (folds), `src/board/useBoardData.ts`, `src/board/write.ts` (`saveSyncedSettings`, `setBacklogFolder`),
 `src/board/BoardSettingsPage.tsx` · **e2e:** `pomade-two-apps.spec.ts`, `board-settings-fake.spec.ts`, `planner-fake.spec.ts`,
 `planner-today-fake.spec.ts`, `planner-project-fake.spec.ts`, `planner-projects-fake.spec.ts`,
 `pomade-planner-template.spec.ts` · **Unit:** `src/core/settings-file.test.ts`,
@@ -34,7 +34,7 @@ ever written into an item file.
 |---|---|---|
 | Synced settings, `<workspace>/Apps/<app id>/settings.json` | `Apps/pomade-planner/settings.json`: `tasksRoot` (workspace-relative; no default), `dailyNoteTemplate` (workspace-relative `.md`), `dayBoundary` (`H:MM`, default `3:00`), `projectFolders` (the project-id → folder map, [[projects]]) | `Apps/pomade-board/settings.json`: `backlogPathPattern` (default `private/roadmap/`, [[backlog-location]]), `reporter` (the handle written as `reporter:` on created tickets, default `d.voronov`, [[editing-drag-create]] "Reporter setting") |
 | Per-project settings (Host API per-project app settings, kept per app id in the workspace config) | none | `backlogPath` (backlog folder override, relative to the project root), `moveDoneToDoneFolder` (default on) |
-| Machine-local state (Host API `state`), `<userData>/app-state/<app id>/` | the keys below | `board.view.<projectId>`, `board.settingsWritten` |
+| Machine-local state (Host API `state`), `<userData>/app-state/<app id>/` | the keys below | `board.view.<projectId>`, `board.needs-you.folds`, `board.settingsWritten` |
 
 ## Synced settings file
 
@@ -87,6 +87,7 @@ beside the control.
 | `planner.settingsWritten` | a timestamp, bumped by a settings write so the app's other frames re-read |
 | `board.settingsWritten` | the same for the Board's settings file |
 | `board.view.<projectId>` | `{ area, toggled: { <areaId>: string[] } }`: the open area and, per area, the statuses of the columns toggled against their default |
+| `board.needs-you.folds` | `{ <projectId>: ("review" \| "needsOwner" \| "signals")[] }`: per project, the folded groups of "Needs you" ([[needs-you]] "Folding groups"); a project with nothing folded is left out |
 | `test.clock` | `{ offsetMs }`, the test hook below |
 
 Select mode is held in the frame's memory per view; it is not stored.
@@ -95,11 +96,14 @@ Select mode is held in the frame's memory per view; it is not stored.
   falling back to `DEFAULT_VIEW` (Today), a bad field to its own default; lists capped at 500 keys
   against a hand-edited state file. Pins (`pins.ts`): each view's paths in pin order, capped at 200 per view ([[views]] "Pins").
   Folds (`folds.ts`): each view's folded group keys, capped at 500 per view ([[views]] "Groups").
-- `usePlannerState.ts`: a key read once and followed through the other frames' changes, with a
-  setter that stores it; and the day's daily note, made by the launch panel frame
-  ([[daily-notes]] "When").
+- `useAppState` (`src/core/app-state.ts`, both apps): a key read once and followed through the
+  other frames' changes, with a setter that stores it — the Planner's pins, folds and
+  `planner.dailyNoteUnpinned`, the Board's `board.needs-you.folds`.
+- `usePlannerState.ts`: the day's daily note, made by the launch panel frame ([[daily-notes]]
+  "When").
 - Board view state (`src/board/model/view-state.ts`): the open area and the columns toggled away
-  from their default, per project.
+  from their default, per project. "Needs you" folds (`src/board/model/needs-you.ts`, `parseFolds`):
+  unknown groups and non-list values dropped.
 
 ## Test hook
 

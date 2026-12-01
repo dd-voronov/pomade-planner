@@ -176,7 +176,9 @@ A ticket is a Markdown file directly in the backlog folder or its `done/` sub-fo
 | `title` | text; missing: the file name |
 | `status` | the column — see below |
 | `priority` | `P0` · `P1` · `P2` · `P3` |
-| `problem` | an epic's or a signal's problem ID |
+| `problem` | an epic's problem ID; a signal's problems — one ID or a list, `[P-012, P-014]` |
+| `solution` | a signal's epics and tasks — one ID or a list |
+| `duplicate_of` | the signal a signal repeats (`S-007`) |
 | `epic` | a task's epic ID |
 | `reporter` | who raised it: a person's handle (`d.voronov`), or `claude` when an agent filed it on its own; shown on the card |
 | `source` | where it came from: a testing round, `session-YYYY-MM-DD`, `review`, intake… — never a person; shown on a signal's card |
@@ -185,13 +187,14 @@ A ticket is a Markdown file directly in the backlog folder or its `done/` sub-fo
 
 | Kind | Statuses with a column |
 |---|---|
-| signal | `new` · `triaged` · `dismissed` |
+| signal | `new` · `on-hold` · `delegated` · `needs-owner` · `triaged` · `dismissed` |
 | problem | `backlog` · `grooming` · `planned` · `delivering` · `review` · `reviewed` · `done` · `dropped` · `parked` |
 | epic | `planned` · `in-progress` · `review` · `reviewed` · `done` · `dropped` · `parked` |
 | task | `backlog` · `planned` · `in-progress` · `review` · `reviewed` · `done` · `dropped` |
 
 `review` waits for you; `reviewed` is your hand-back — you are finished with the ticket, and it is
-no longer in Needs you.
+no longer in Needs you. A signal in `needs-owner` waits for your answer (the Needs you column); only
+the orchestrating session sets it.
 
 Done epics and tasks live in `done/` (while the move setting is on). File names are
 `<ID>-<slug>.md`.
@@ -221,9 +224,9 @@ reporter: d.voronov
 ```
 
 `reporter` is the Board's reporter setting ([settings](settings.md#board)); `source` is written
-only when the create form names one (Signals). Body sections: problem — Problem, Outcome; epic —
+only when the create form names one (signals). Body sections: problem — Problem, Outcome; epic —
 Goal, Scope, Acceptance; task — Goal, Acceptance; signal — none. A signal's keys are the same, in
-the same order, without `type`.
+the same order, without `type`; it is created `new`, with no links.
 
 ## What the apps write
 
@@ -242,9 +245,10 @@ body stay byte for byte.
 | Archive / Restore | moves the file into / out of `_archive/` |
 | Delete (select mode) | moves files to the macOS Trash |
 | project renamed in Pomade | renames its sub-folder |
-| **Board** — drag | `status`, `updated` (+ `problem` on triage); moves into / out of `done/` |
+| **Board** — drag | `status`, `updated`; moves into / out of `done/` |
+| Triage dialog (a drop on Triaged) | `status`, `problem`, `solution` (one ID as a value, more as a list, the key removed when none), `duplicate_of` (removed when none), `updated` |
 | popover | `priority` or the parent key, and `updated` |
-| **+** | a new ticket file |
+| **+**, **+ New signal** | a new ticket file |
 | ⚙ Settings (the default folder, the reporter) | `backlogPathPattern`, `reporter` in `Apps/pomade-board/settings.json` |
 
 **Never:** a file without a known `type:`/`kind:`, a ticket's title or body, an index or plan file
