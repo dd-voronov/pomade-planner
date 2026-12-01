@@ -1,5 +1,5 @@
 // E-002 on pomade-kit's fake host (fixture test/fixtures/workspace.ts): creating tickets from the
-// columns, the card popover, the Signals area with its triage picker, the "Needs you" panel inside
+// columns, the card popover, the Signals area with its Triage dialog, the "Needs you" panel inside
 // a project, live, and the Workspace chooser's counts. Screenshots of every new state.
 
 import { expect, test, type FrameLocator, type Page } from "@playwright/test";
@@ -319,8 +319,8 @@ test.describe("Signals", () => {
     await expect(app.getByTestId("area-signals")).toContainText("2");
     await expect(card(app, "S-001").getByTestId("card-title")).toHaveText("Cmd+click opened random files");
     await expect(card(app, "S-001").getByTestId("card-source")).toHaveText("session-2026-11-09");
-    await expect(card(app, "S-001").getByTestId("card-parent")).toHaveCount(0);
-    await expect(column(app, "triaged").locator('[data-id="S-002"]').getByTestId("card-parent")).toHaveText("P-002");
+    await expect(card(app, "S-001").getByTestId("card-link")).toHaveCount(0);
+    await expect(column(app, "triaged").locator('[data-id="S-002"]').getByTestId("card-link")).toHaveText("P-002");
     await expect(card(app, "S-002").getByTestId("card-source")).toHaveText("review");
     await shot(page, "e002-fake-signals-board");
   });
@@ -345,38 +345,11 @@ test.describe("Signals", () => {
     await expect.poll(() => lastTab(page)).toEqual({ kind: "file", projectId: "delta", path });
   });
 
-  test("dragging a signal without a problem to Triaged asks for its problem first; the pick is written with the status", async ({ page }) => {
+  test("a drag to Triaged opens the Triage dialog, by the keyboard too; the pick is written with the status", async ({ page }) => {
     const app = await openBoard(page, "alpha", "signals");
     const path = pathOf(ALPHA, "S-001");
     const before = await readFile(page, path);
-    await drag(page, card(app, "S-001"), column(app, "triaged"));
-    const picker = app.getByTestId("triage-picker");
-    await expect(picker).toBeVisible();
-    await expect(app.getByTestId("parent-filter")).toBeFocused();
-    expect(await readFile(page, path)).toBe(before);
-    await page.keyboard.type("sync");
-    await expect(picker.locator('[data-testid="parent-option"][aria-selected="true"]')).toHaveAttribute("data-id", "P-002");
-    await expectInside(page, app, "triage-picker");
-    await shot(page, "e002-fake-triage-picker");
-    await page.keyboard.press("Enter");
-    await expect(picker).toHaveCount(0);
-    await expect(column(app, "triaged").locator('[data-id="S-001"]').getByTestId("card-parent")).toHaveText("P-002");
-    // status: and updated: change in place; the missing problem: is added at the end of the block.
-    await expect.poll(() => readFile(page, path)).toBe(withStatus(before, "triaged").replace(/\n---\n\n#/, "\nproblem: P-002\n---\n\n#"));
-  });
-
-  test("the triage question is skippable, and Esc cancels the drop", async ({ page }) => {
-    const app = await openBoard(page, "alpha", "signals");
-    const path = pathOf(ALPHA, "S-001");
-    const before = await readFile(page, path);
-    await drag(page, card(app, "S-001"), column(app, "triaged"));
-    await expect(app.getByTestId("triage-picker")).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(app.getByTestId("triage-picker")).toHaveCount(0);
-    await expect(column(app, "new").locator('[data-id="S-001"]')).toBeVisible();
-    expect(await readFile(page, path)).toBe(before);
-
-    // Keyboard drag this time: Space, → past Delegated and Needs you, Space.
+    // Keyboard drag: Space, → past Delegated and Needs you, Space.
     await card(app, "S-001").focus();
     await page.keyboard.press("Space");
     await expect(app.getByTestId("card-overlay")).toBeVisible();
@@ -386,19 +359,19 @@ test.describe("Signals", () => {
       await expect(column(app, status)).toHaveAttribute("data-over", "true");
     }
     await page.keyboard.press("Space");
-    await expect(app.getByTestId("triage-picker")).toBeVisible();
-    await app.getByTestId("triage-skip").click();
-    await expect(column(app, "triaged").locator('[data-id="S-001"]')).toBeVisible();
-    await expect.poll(() => readFile(page, path)).toBe(withStatus(before, "triaged"));
-  });
-
-  test("a signal that has a problem is triaged without asking; to Dismissed never asks", async ({ page }) => {
-    const app = await openBoard(page, "alpha", "signals");
-    const linked = `${ALPHA}/S-003-linked.md`;
-    await writeFile(page, linked, "---\nid: S-003\nkind: signal\ntitle: Linked\nstatus: new\nproblem: P-001\nupdated: 2026-11-09\n---\n");
-    await drag(page, card(app, "S-003"), column(app, "triaged"));
-    await expect.poll(() => readFile(page, linked)).toContain("status: triaged");
-    await expect(app.getByTestId("triage-picker")).toHaveCount(0);
+    const dialog = app.getByTestId("triage-dialog");
+    await expect(dialog).toBeVisible();
+    await expect(app.getByTestId("link-filter")).toBeFocused();
+    expect(await readFile(page, path)).toBe(before);
+    await page.keyboard.type("sync");
+    await expect(dialog.locator('[data-testid="link-option"][aria-selected="true"]')).toHaveAttribute("data-id", "P-002");
+    await page.keyboard.press("Enter");
+    await expectInside(page, app, "triage-dialog");
+    await app.getByTestId("triage-submit").click();
+    await expect(dialog).toHaveCount(0);
+    await expect(column(app, "triaged").locator('[data-id="S-001"]').getByTestId("card-link")).toHaveText("P-002");
+    // status: and updated: change in place; the missing problem: is added at the end of the block.
+    await expect.poll(() => readFile(page, path)).toBe(withStatus(before, "triaged").replace(/\n---\n\n#/, "\nproblem: P-002\n---\n\n#"));
   });
 });
 

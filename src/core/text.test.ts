@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { normalizeTitle, slugify } from "./text";
+import { load } from "js-yaml";
+
+import { normalizeTitle, slugify, yamlFlowList } from "./text";
 
 describe("normalizeTitle", () => {
   it.each([
@@ -58,5 +60,16 @@ describe("slugify", () => {
     const slug = slugify(`${"word ".repeat(11)}tail`, 30);
     expect(slug.endsWith("-")).toBe(false);
     expect(slug).toBe("word-word-word-word-word-word");
+  });
+});
+
+describe("yamlFlowList", () => {
+  it.each([
+    [["P-012", "P-014"], "problem: [P-012, P-014]"],
+    [["T-031"], "problem: [T-031]"],
+    [["a, b", "[x]", "yes", "12", "#tag", ""], 'problem: ["a, b", "[x]", "yes", "12", "#tag", ""]'],
+  ])("%j → %s, read back as the same list", (items, line) => {
+    expect(yamlFlowList("problem", items)).toBe(line);
+    expect(load(line)).toEqual({ problem: items });
   });
 });

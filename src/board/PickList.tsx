@@ -8,6 +8,8 @@ interface PickListProps<T> {
   idOf: (item: T) => string;
   /** The item chosen now; `null` = none. */
   value: string | null;
+  /** Several chosen at once (a ✓ each, a click or Enter toggles): which IDs carry the ✓. Overrides `value` for the ✓. */
+  isChosen?: (id: string) => boolean;
   /**
    * `follow`: the highlighted option is the value (a form field — typing picks the first match,
    * ↑ ↓ move, Enter submits the form). `pick`: ↑ ↓ only highlight; Enter or a click picks.
@@ -35,7 +37,7 @@ interface PickListProps<T> {
 const NONE = "__none__";
 
 /** A filterable list in a form or a popover: a search field over a short listbox. */
-export function PickList<T>({ items, filter, idOf, value, mode, onChange, label, placeholder, noneLabel, emptyText, renderOption, optionClass, testId, autoFocus = false, disabled = false }: PickListProps<T>) {
+export function PickList<T>({ items, filter, idOf, value, isChosen, mode, onChange, label, placeholder, noneLabel, emptyText, renderOption, optionClass, testId, autoFocus = false, disabled = false }: PickListProps<T>) {
   const base = useId();
   const [query, setQuery] = useState("");
   const matches = useMemo(() => filter(items, query), [filter, items, query]);
@@ -104,7 +106,7 @@ export function PickList<T>({ items, filter, idOf, value, mode, onChange, label,
       <ul ref={list} className="pick-list__options" role="listbox" id={`${base}-list`} aria-label={label} data-testid={`${testId}-options`}>
         {options.map((option, i) => {
           const id = idAt(option);
-          const chosen = id === value;
+          const chosen = isChosen !== undefined && id !== null ? isChosen(id) : id === value;
           const modifier = option === null ? "" : (optionClass?.(option) ?? "");
           return (
             <li

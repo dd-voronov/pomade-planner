@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_AREAS, type AreaDef } from "./areas";
 import { describeFailure, localDay, planDrop, planEdit } from "./drop";
 import { BACKLOG, t } from "./fixtures";
-import type { Ticket } from "./ticket";
+import type { SignalLinks, Ticket } from "./ticket";
 
 const [SIGNALS, PROBLEMS, SOLUTIONS] = DEFAULT_AREAS as [AreaDef, AreaDef, AreaDef];
 const TODAY = "2026-11-17";
@@ -14,9 +14,11 @@ function target(area: AreaDef, status: string) {
   return c;
 }
 
-function plan(ticket: Ticket, area: AreaDef, status: string, moveDone = true, parentChoice?: string | null) {
-  return planDrop({ ticket, target: target(area, status), backlog: BACKLOG, moveDone, today: TODAY, ...(parentChoice === undefined ? {} : { parentChoice }) });
+function plan(ticket: Ticket, area: AreaDef, status: string, moveDone = true, triage?: SignalLinks) {
+  return planDrop({ ticket, target: target(area, status), backlog: BACKLOG, moveDone, today: TODAY, ...(triage === undefined ? {} : { triage }) });
 }
+
+const links = (problems: string[], solutions: string[] = [], duplicateOf: string | null = null): SignalLinks => ({ problems, solutions, duplicateOf });
 
 const fields = (status: string) => [
   { key: "status", value: status },
@@ -121,30 +123,45 @@ describe("planDrop", () => {
 });
 
 describe("planDrop for signals", () => {
-  it("a signal without a problem dropped on triaged asks for its problem first", () => {
-    expect(plan(t("S-1", { status: "new" }), SIGNALS, "triaged")).toEqual({ kind: "ask-parent" });
+  it.each([
+    ["no links", t("S-1", { status: "new" })],
+    ["links already", t("S-1", { status: "new", links: links(["P-3"], ["T-4"]) })],
+  ])("a signal with %s dropped on triaged opens the Triage dialog first", (_, signal) => {
+    expect(plan(signal, SIGNALS, "triaged")).toEqual({ kind: "ask-triage" });
   });
 
-  it("the chosen problem is written with the status, then updated", () => {
-    expect(plan(t("S-1", { status: "new" }), SIGNALS, "triaged", true, "P-012")).toEqual({
+  it("the dialog's links are written with the status — one ID a scalar, several a list, none removed — then updated", () => {
+    expect(plan(t("S-1", { status: "new" }), SIGNALS, "triaged", true, links(["P-012"], ["T-031", "E-4"], "S-014"))).toEqual({
       kind: "write",
       path: `${BACKLOG}/S-1-x.md`,
       fields: [
         { key: "status", value: "triaged" },
         { key: "problem", value: "P-012" },
+        { key: "solution", value: ["T-031", "E-4"] },
+        { key: "duplicate_of", value: "S-014" },
         { key: "updated", value: TODAY },
       ],
       move: null,
     });
   });
 
-  it("skipping the question writes only status and updated", () => {
-    expect(plan(t("S-1", { status: "new" }), SIGNALS, "triaged", true, null)).toEqual({ kind: "write", path: `${BACKLOG}/S-1-x.md`, fields: fields("triaged"), move: null });
+  it("triaged without links removes every link key", () => {
+    expect(plan(t("S-1", { status: "new", links: links(["P-3"]) }), SIGNALS, "triaged", true, links([]))).toEqual({
+      kind: "write",
+      path: `${BACKLOG}/S-1-x.md`,
+      fields: [
+        { key: "status", value: "triaged" },
+        { key: "problem", value: null },
+        { key: "solution", value: null },
+        { key: "duplicate_of", value: null },
+        { key: "updated", value: TODAY },
+      ],
+      move: null,
+    });
   });
 
-  it("a signal that has a problem is triaged without asking, and its problem stays", () => {
-    expect(plan(t("S-1", { status: "new", parent: "P-3" }), SIGNALS, "triaged")).toEqual({ kind: "write", path: `${BACKLOG}/S-1-x.md`, fields: fields("triaged"), move: null });
-    expect(plan(t("S-1", { status: "new", parent: "P-3" }), SIGNALS, "triaged", true, "P-9")).toMatchObject({ fields: fields("triaged") });
+  it("links ride only with a drop on triaged", () => {
+    expect(plan(t("S-1", { status: "triaged" }), SIGNALS, "new", true, links(["P-3"]))).toMatchObject({ fields: fields("new") });
   });
 
   it.each(["new", "dismissed"])("a drop on %s never asks", (status) => {
@@ -172,6 +189,10 @@ describe("planDrop for signals", () => {
 });
 
 describe("planEdit", () => {
+  it("a signal has no parent to edit: its links are set when it is triaged", () => {
+    expect(planEdit(t("S-1", { status: "new" }), "parent", "P-1", TODAY)).toEqual({ kind: "none", reason: "A signal's links are set when it is triaged" });
+  });
+
   const write = (path: string, key: string, value: string | null) => ({
     kind: "write",
     path,
@@ -188,7 +209,6 @@ describe("planEdit", () => {
     [t("E-1"), "parent", "P-4", write(`${BACKLOG}/E-1-x.md`, "problem", "P-4")],
     [t("T-1", { parent: "E-1" }), "parent", "E-2", write(`${BACKLOG}/T-1-x.md`, "epic", "E-2")],
     [t("T-1", { parent: "E-1" }), "parent", null, write(`${BACKLOG}/T-1-x.md`, "epic", null)],
-    [t("S-1"), "parent", "P-12", write(`${BACKLOG}/S-1-x.md`, "problem", "P-12")],
     [t("T-1", { parent: "E-1" }), "parent", "E-1", { kind: "same" }],
     [t("E-1"), "parent", null, { kind: "same" }],
     [t("P-1"), "parent", "P-2", { kind: "none", reason: "Problems have no parent" }],

@@ -47,6 +47,7 @@ describe("classifyEntry", () => {
         status: "review",
         priority: "P1",
         parent: "P-004",
+        links: null,
         reporter: "d.voronov",
         source: "session-2026-11-19",
         inDone: false,
@@ -63,10 +64,29 @@ describe("classifyEntry", () => {
     ["task", { epic: "E-017" }, "E-017"],
     ["task", { problem: "P-1" }, null],
     ["task", {}, null],
-    ["signal", { problem: "P-012" }, "P-012"],
+    ["signal", { problem: "P-012" }, null],
   ] as const)("a %s's parent from %j is %s", (kind, extra, parent) => {
     const c = classifyEntry(entry("X.md", { kind, ...extra }), B);
     expect(c.type === "ticket" && c.ticket.parent).toBe(parent);
+  });
+
+  it.each([
+    [{}, { problems: [], solutions: [], duplicateOf: null }],
+    [{ problem: "P-012" }, { problems: ["P-012"], solutions: [], duplicateOf: null }],
+    [{ problem: ["P-012", "P-014"], solution: "T-031" }, { problems: ["P-012", "P-014"], solutions: ["T-031"], duplicateOf: null }],
+    [{ problem: [], solution: ["E-4", "T-031"] }, { problems: [], solutions: ["E-4", "T-031"], duplicateOf: null }],
+    [{ problem: [" P-1 ", "", null, 7, "P-1"] }, { problems: ["P-1", "7"], solutions: [], duplicateOf: null }],
+    [{ problem: { id: "P-1" }, solution: true }, { problems: [], solutions: [], duplicateOf: null }],
+    [{ duplicate_of: "S-014", problem: "P-2" }, { problems: ["P-2"], solutions: [], duplicateOf: "S-014" }],
+    [{ duplicate_of: ["S-014"] }, { problems: [], solutions: [], duplicateOf: null }],
+  ] as const)("a signal's links from %j", (extra, links) => {
+    const c = classifyEntry(entry("S-001-x.md", { kind: "signal", ...extra }), B);
+    expect(c.type === "ticket" && c.ticket.links).toEqual(links);
+  });
+
+  it("only a signal has links", () => {
+    const c = classifyEntry(entry("E-001-x.md", { kind: "epic", problem: "P-1", solution: "T-1" }), B);
+    expect(c.type === "ticket" && c.ticket.links).toBeNull();
   });
 
   it.each([

@@ -6,6 +6,7 @@ import { HostError, type HostClient } from "pomade-kit/sdk";
 import type { ProjectRef } from "pomade-kit/protocol";
 
 import { errorText } from "../core/host";
+import { yamlFlowList } from "../core/text";
 import { announceSettingsWrite } from "../core/live-settings";
 import { saveSettingsFile, type SettingsValue } from "../core/settings-file";
 import { bumpId, newTicketContent, newTicketPath, nextId, ticketFileName, type NewTicket } from "./model/create";
@@ -40,8 +41,9 @@ export function failureOf(error: unknown, fallback: WriteStep = "field"): WriteF
 }
 
 /**
- * Field-only writes to a ticket the board read at `ticket.mtimeMs`; each write sets its key, or
- * removes it when `value` is `null`. The first write is conditional on that mtime (`ifMtime`): when
+ * Field-only writes to a ticket the board read at `ticket.mtimeMs`; each write sets its key — a list
+ * as one flow-style line (`problem: [P-012, P-014]`), as the convention writes it — or removes it
+ * when `value` is `null`. The first write is conditional on that mtime (`ifMtime`): when
  * the file changed since, the host refuses it (`changed-on-disk`), nothing is written and the
  * failure is `changed`. The writes after it follow the board's own.
  */
@@ -49,7 +51,11 @@ export async function writeFields(host: HostClient, ticket: Ticket, fields: read
   for (const [i, { key, value }] of fields.entries()) {
     const target = i === 0 ? { path: ticket.path, key, ifMtime: ticket.mtimeMs } : { path: ticket.path, key };
     try {
-      await step("field", () => (value === null ? host.files.removeField(target) : host.files.setField({ ...target, value })));
+      await step("field", () => {
+        if (value === null) return host.files.removeField(target);
+        if (Array.isArray(value)) return host.files.setKeyLines({ ...target, text: yamlFlowList(key, value) });
+        return host.files.setField({ ...target, value });
+      });
     } catch (error) {
       if (error instanceof Failure && error.failure.kind === "host" && error.failure.code === "changed-on-disk") throw new Failure({ kind: "changed" });
       throw error;

@@ -27,8 +27,10 @@ export interface Ticket {
   status: string | null;
   /** `priority:` as written (`P1`); `null` when missing. */
   priority: string | null;
-  /** The parent the convention names: `problem:` for an epic or a signal, `epic:` for a task. */
+  /** The parent the convention names: `problem:` for an epic, `epic:` for a task; `null` for a problem and a signal (a signal has `links`). */
   parent: string | null;
+  /** A signal's links; `null` for every other kind. */
+  links: SignalLinks | null;
   /** `reporter:` — who raised the ticket: a person's handle, or `claude` (`AGENT_REPORTER`) when an agent filed it on its own. */
   reporter: string | null;
   /** `source:` — where the ticket came from: a testing round, a session, a review… (a signal's evidence). */
@@ -36,6 +38,17 @@ export interface Ticket {
   /** The file sits in the backlog's `done/` sub-folder. */
   inDone: boolean;
   mtimeMs: number;
+}
+
+/**
+ * What a signal points at (Pomade process/backlog "Signals"): `problem:` — the problems it is
+ * evidence for — and `solution:` — the epics and tasks it led to — each one ID or a list; and
+ * `duplicate_of:`, the signal it repeats.
+ */
+export interface SignalLinks {
+  problems: string[];
+  solutions: string[];
+  duplicateOf: string | null;
 }
 
 export interface UnreadableFile {
@@ -74,6 +87,17 @@ function text(value: unknown): string | null {
   }
   if (typeof value === "number" && Number.isFinite(value)) return String(value);
   return null;
+}
+
+/** A link key's IDs: one ID or a list of them, in order, each once; anything else none. */
+export function idList(value: unknown): string[] {
+  const items = Array.isArray(value) ? (value as unknown[]).map(text) : [text(value)];
+  return [...new Set(items.filter((id): id is string => id !== null))];
+}
+
+/** A signal's links from its frontmatter. */
+export function signalLinks(fm: Record<string, unknown>): SignalLinks {
+  return { problems: idList(fm.problem), solutions: idList(fm.solution), duplicateOf: text(fm.duplicate_of) };
 }
 
 /** The ID a ticket file name carries (`E-017-x.md` → `E-017`), or `null` for any other name. */
@@ -119,7 +143,8 @@ export function classifyEntry(entry: FileEntry, backlog: string): Classified {
       title: text(fm.title) ?? entry.name.replace(/\.md$/, ""),
       status: text(fm.status),
       priority: text(fm.priority),
-      parent: parentKey === null ? null : text(fm[parentKey]),
+      parent: parentKey === null || kind === "signal" ? null : text(fm[parentKey]),
+      links: kind === "signal" ? signalLinks(fm) : null,
       reporter: text(fm.reporter),
       source: text(fm.source),
       inDone,

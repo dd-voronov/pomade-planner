@@ -2,7 +2,7 @@
 // on real files: a project named "Pomade" with E-002's acceptance backlog (a git repo, so byte
 // changes are read from `git diff`), Alpha with the sample backlog (a signal, review tickets), and
 // Beta without a backlog folder. Creating from a column, the card popover, the Signals area and its
-// triage picker, "Needs you" in the side panel of a project, and the counts at Workspace.
+// Triage dialog, "Needs you" in the side panel of a project, and the counts at Workspace.
 
 import { execFileSync } from "node:child_process";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -218,17 +218,18 @@ test.describe("E-002 in a real Pomade", () => {
     await expect(listed("alpha")).toHaveText(["2 in review", "2 new signals"], { timeout: 1_500 });
   });
 
-  test("dragging a signal without a problem to Triaged asks for its problem first; the pick is written with the status", async () => {
+  test("dragging a signal to Triaged opens the Triage dialog; the link picked is written with the status", async () => {
     const b = await openBoard("alpha", "signals");
     const path = abs(`Projects/alpha/private/roadmap/${sampleName("S-001")}`);
     const before = await readFile(path, "utf8");
     await drag(page, card(b, "S-001"), column(b, "triaged"));
-    await expect(b.getByTestId("triage-picker")).toBeVisible();
+    await expect(b.getByTestId("triage-dialog")).toBeVisible();
     await page.keyboard.type("flaky");
-    await shot(page, "e002-pomade-triage-picker");
     await page.keyboard.press("Enter");
+    await shot(page, "t026-pomade-triage-dialog");
+    await b.getByTestId("triage-submit").click();
     await expect.poll(() => readFile(path, "utf8")).toBe(withStatus(before, "triaged").replace(/\n---\n\n#/, "\nproblem: P-002\n---\n\n#"));
-    await expect(column(b, "triaged").locator('[data-id="S-001"]').getByTestId("card-parent")).toHaveText("P-002");
+    await expect(column(b, "triaged").locator('[data-id="S-001"]').getByTestId("card-link")).toHaveText("P-002");
   });
 
   test("a backlog folder made after “No backlog found” loads the board without a refresh", async () => {

@@ -37,3 +37,11 @@ export function yamlString(value: string): string {
   const plain = emitScalar(value);
   return !plain.startsWith('"') && NOT_A_STRING.test(plain) ? JSON.stringify(value) : plain;
 }
+
+/** A flow-list item: plain when it is a simple word that reads back as itself, else double-quoted. */
+const flowItem = (value: string): string => (/^[A-Za-z0-9][\w.-]*$/.test(value) && yamlString(value) === value ? value : JSON.stringify(value));
+
+/** `key: [a, b]` — a list of strings as one YAML line in flow style, each item reading back as itself. */
+export function yamlFlowList(key: string, items: readonly string[]): string {
+  return `${key}: [${items.map(flowItem).join(", ")}]`;
+}

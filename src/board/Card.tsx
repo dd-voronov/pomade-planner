@@ -2,11 +2,15 @@ import { useDndContext, useDraggable } from "@dnd-kit/core";
 
 import { CARD_HINT } from "../core/hints";
 import type { Rect } from "../core/place";
+import { LinkChips } from "./LinkChips";
 import { Reporter } from "./Reporter";
 import type { Kind, Ticket } from "./model/ticket";
 
 const KIND_LETTER: Record<Kind, string> = { problem: "P", epic: "E", task: "T", signal: "S" };
 const KIND_NAME: Record<Kind, string> = { problem: "Problem", epic: "Epic", task: "Task", signal: "Signal" };
+
+/** How many link chips a signal card shows before "+N". */
+const CARD_LINKS = 3;
 
 interface CardFaceProps {
   ticket: Ticket;
@@ -14,11 +18,17 @@ interface CardFaceProps {
   solutions: boolean;
   error?: string | undefined;
   onDismissError?: () => void;
+  /** The signal a signal card duplicates, when the backlog has it. */
+  duplicate?: Ticket | null;
+  /** Open the duplicated signal ("= S-NNN"); absent on the drag overlay. */
+  onOpenDuplicate?: (signal: Ticket) => void;
 }
 
-/** What a card shows: kind badge, ID, reporter, priority, title; on Solutions a task's parent-epic chip; a signal's problem chip and source. */
-function CardFace({ ticket, solutions, error, onDismissError }: CardFaceProps) {
+/** What a card shows: kind badge, ID, reporter, priority, title; on Solutions a task's parent-epic chip; a signal's links and source. */
+function CardFace({ ticket, solutions, error, onDismissError, duplicate = null, onOpenDuplicate }: CardFaceProps) {
   const priority = ticket.priority;
+  const links = ticket.links;
+  const linked = links !== null && (links.duplicateOf !== null || links.problems.length > 0 || links.solutions.length > 0);
   return (
     <>
       <div className="card__meta">
@@ -45,13 +55,9 @@ function CardFace({ ticket, solutions, error, onDismissError }: CardFaceProps) {
           </span>
         </div>
       ) : null}
-      {ticket.kind === "signal" && (ticket.parent !== null || ticket.source !== null) ? (
+      {links !== null && (linked || ticket.source !== null) ? (
         <div className="card__chips">
-          {ticket.parent !== null ? (
-            <span className="parent-chip parent-chip--problem" data-testid="card-parent" title={`Problem ${ticket.parent}`}>
-              {ticket.parent}
-            </span>
-          ) : null}
+          {linked ? <LinkChips links={links} duplicate={duplicate} {...(onOpenDuplicate ? { onOpenDuplicate } : {})} max={CARD_LINKS} /> : null}
           {ticket.source !== null ? (
             <span className="card__source" data-testid="card-source" title={`Source: ${ticket.source}`}>
               {ticket.source}
@@ -114,6 +120,8 @@ interface CardProps {
   /** A drop of this card is being written. */
   saving: boolean;
   error: string | undefined;
+  /** The signal a signal card duplicates, when the backlog has it. */
+  duplicate: Ticket | null;
   onOpen: (ticket: Ticket) => void;
   onDismissError: (ticket: Ticket) => void;
   /** Right-click, the context-menu key or Shift+F10: the popover at that point (or under the card). */
@@ -125,7 +133,7 @@ interface CardProps {
  * drop is never a click: dnd-kit swallows the click that ends a drag.) Its slow tip says so, and
  * names the keys of the drag and the popover; no card shows it while a drag is under way.
  */
-export function Card({ ticket, solutions, saving, error, onOpen, onDismissError, onEdit }: CardProps) {
+export function Card({ ticket, solutions, saving, error, duplicate, onOpen, onDismissError, onEdit }: CardProps) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: ticket.path, data: { ticket } });
   const dragging = useDndContext().active !== null;
 
@@ -162,7 +170,7 @@ export function Card({ ticket, solutions, saving, error, onOpen, onDismissError,
         }
       }}
     >
-      <CardFace ticket={ticket} solutions={solutions} error={error} onDismissError={() => onDismissError(ticket)} />
+      <CardFace ticket={ticket} solutions={solutions} error={error} onDismissError={() => onDismissError(ticket)} duplicate={duplicate} onOpenDuplicate={onOpen} />
     </div>
   );
 }

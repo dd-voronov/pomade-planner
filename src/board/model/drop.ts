@@ -1,15 +1,16 @@
 // What a drop does ([[editing-drag-create]]): a field-only write of `status` and `updated: <today>`; for an
 // epic or task, a move into `done/` when it lands in `done` and back to the backlog folder when it
 // leaves `done` — only while the backlog's "move done to done/" setting is on. Problems and signals
-// never move. A column the kind can't take refuses the drop. A signal dropped on `triaged` without a
-// `problem:` asks for its problem first; the answer (or skipping it) rides with the same write.
+// never move. A column the kind can't take refuses the drop. A signal dropped on `triaged` opens the
+// Triage dialog first; its links ride with the same write.
 // The card popover's edits (priority, parent) are field-only writes of that key and `updated`.
 
 import { joinPath } from "pomade-kit/protocol";
 
 import { diskReason } from "../../core/host";
 import { canTake, refusalText, type ColumnDef } from "./areas";
-import { DONE_FOLDER, PARENT_KEY, type Kind, type Ticket } from "./ticket";
+import { linkFields } from "./signal-links";
+import { DONE_FOLDER, PARENT_KEY, type Kind, type SignalLinks, type Ticket } from "./ticket";
 
 /** The kinds whose files move into `done/` and back. */
 const MOVING_KINDS: readonly Kind[] = ["epic", "task"];
@@ -22,35 +23,32 @@ export interface DropInput {
   moveDone: boolean;
   /** `YYYY-MM-DD`. */
   today: string;
-  /**
-   * The answer to "which problem?" for a signal dropped on `triaged` without one: a problem ID, or
-   * `null` when the user skipped it. Absent = not asked yet.
-   */
-  parentChoice?: string | null;
+  /** The links the Triage dialog chose for a signal dropped on `triaged`. Absent = not asked yet. */
+  triage?: SignalLinks;
 }
 
-/** One field-only write; `value: null` removes the key. */
+/** One field-only write: a scalar or a list; `value: null` removes the key. */
 export interface FieldWrite {
   key: string;
-  value: string | null;
+  value: string | string[] | null;
 }
 
-/** The status a signal is triaged into; a drop there asks for the signal's problem first. */
+/** The status a signal is triaged into; a drop there opens the Triage dialog first. */
 export const TRIAGED = "triaged";
 
 export type DropPlan =
   /** Dropped where it already is: nothing to do. */
   | { kind: "same" }
   | { kind: "refused"; reason: string }
-  /** Ask for the signal's problem (skippable), then plan again with `parentChoice`. */
-  | { kind: "ask-parent" }
+  /** Open the Triage dialog, then plan again with its links as `triage`. */
+  | { kind: "ask-triage" }
   | { kind: "write"; path: string; fields: FieldWrite[]; move: { from: string; to: string } | null };
 
-export function planDrop({ ticket, target, backlog, moveDone, today, parentChoice }: DropInput): DropPlan {
+export function planDrop({ ticket, target, backlog, moveDone, today, triage }: DropInput): DropPlan {
   if (ticket.status === target.status) return { kind: "same" };
   if (!canTake(target, ticket.kind)) return { kind: "refused", reason: refusalText(target, ticket.kind) };
-  const triage = ticket.kind === "signal" && target.status === TRIAGED && ticket.parent === null;
-  if (triage && parentChoice === undefined) return { kind: "ask-parent" };
+  const triaging = ticket.kind === "signal" && target.status === TRIAGED;
+  if (triaging && triage === undefined) return { kind: "ask-triage" };
 
   let move: { from: string; to: string } | null = null;
   if (moveDone && MOVING_KINDS.includes(ticket.kind)) {
@@ -59,7 +57,7 @@ export function planDrop({ ticket, target, backlog, moveDone, today, parentChoic
     else if (!toDone && ticket.inDone) move = { from: ticket.path, to: joinPath(backlog, ticket.name) };
   }
   const fields: FieldWrite[] = [{ key: "status", value: target.status }];
-  if (triage && typeof parentChoice === "string") fields.push({ key: "problem", value: parentChoice });
+  if (triaging && triage !== undefined) fields.push(...linkFields(triage));
   fields.push({ key: "updated", value: today });
   return { kind: "write", path: ticket.path, fields, move };
 }
@@ -70,11 +68,12 @@ export type EditableField = "priority" | "parent";
 export type EditPlan = { kind: "same" } | { kind: "none"; reason: string } | { kind: "write"; path: string; fields: FieldWrite[] };
 
 /**
- * A popover edit: `priority`, or the kind's parent key (`problem:` for an epic or a signal, `epic:`
- * for a task) — set, or removed when `value` is `null` — plus `updated: <today>`. Nothing when the
- * value is already the file's.
+ * A popover edit: `priority`, or the kind's parent key (`problem:` for an epic, `epic:` for a task)
+ * — set, or removed when `value` is `null` — plus `updated: <today>`. Nothing when the value is
+ * already the file's. A signal has links instead of a parent; the Triage dialog sets them.
  */
 export function planEdit(ticket: Ticket, field: EditableField, value: string | null, today: string): EditPlan {
+  if (field === "parent" && ticket.kind === "signal") return { kind: "none", reason: "A signal's links are set when it is triaged" };
   const key = field === "priority" ? "priority" : PARENT_KEY[ticket.kind];
   if (key === null) return { kind: "none", reason: "Problems have no parent" };
   const current = field === "priority" ? ticket.priority : ticket.parent;

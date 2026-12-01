@@ -497,6 +497,55 @@
   color: var(--syntax-type);
 }
 
+/* A signal's link to an epic or a task. */
+.parent-chip--solution {
+  background: var(--accent-soft);
+  color: var(--badge-fg);
+}
+
+.parent-chip,
+.dup-chip,
+.card__more {
+  flex: none;
+}
+
+/* "+N": links past the first three. */
+.card__more {
+  color: var(--text-faint);
+  font-size: var(--fs-xs);
+}
+
+/* "= S-NNN": the signal a duplicate repeats. */
+.dup-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 16px;
+  padding: 0 5px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 14px;
+  white-space: nowrap;
+}
+
+.dup-chip--link {
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+
+.dup-chip--link:hover {
+  border-color: var(--accent);
+  color: var(--accent-active);
+}
+
+.dup-chip--link:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--focus-ring);
+}
+
 .card__error {
   display: flex;
   align-items: flex-start;
@@ -728,6 +777,116 @@
 .segmented__option input:disabled + span {
   cursor: default;
   opacity: 0.6;
+}
+
+/* The Triage dialog: a text-button link, and the chosen links as removable chips. */
+
+.pop-link {
+  align-self: flex-start;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--accent-active);
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+
+.pop-link:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+}
+
+.pop-link:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--focus-ring);
+}
+
+.pop-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.link-chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 100%;
+  height: 20px;
+  padding: 0 2px 0 6px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--text);
+  font-size: var(--fs-sm);
+}
+
+.link-chip b {
+  flex: none;
+  color: var(--badge-fg);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+}
+
+.link-chip--problem {
+  background: var(--tab-tint-purple);
+}
+
+.link-chip--problem b {
+  color: var(--syntax-type);
+}
+
+/* The duplicate: the signal's ID and title, on the panel colour. */
+.link-chip--wide {
+  flex: 0 1 auto;
+  min-width: 0;
+  background: var(--panel);
+}
+
+.link-chip--wide b {
+  color: var(--text-muted);
+}
+
+.link-chip__title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.link-chip__remove {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: none;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--text-faint);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.link-chip__remove:hover {
+  background: var(--active-bg);
+  color: var(--text);
+}
+
+.link-chip__remove:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--focus-ring);
+}
+
+.pick-option .kind-badge {
+  margin-right: -2px;
 }
 
 /* Pick list (parents, projects): a filter over a short listbox. */

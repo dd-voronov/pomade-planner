@@ -8,7 +8,7 @@ import { Card, CardOverlay } from "./Card";
 import { CardPopover } from "./CardPopover";
 import { Column } from "./Column";
 import { CreateForm, type CreateValues } from "./CreateForm";
-import { TriagePicker } from "./TriagePicker";
+import { TriageDialog } from "./TriageDialog";
 import { UnreadableStrip } from "./UnreadableStrip";
 import { columnCollision, columnKeyboardCoordinates, KEYBOARD_CODES } from "./dnd";
 import { buildArea, canTake, countByArea, creatableKinds, createTarget, refusalText, type AreaDef, type ColumnDef } from "./model/areas";
@@ -18,7 +18,7 @@ import { GearGlyph } from "../core/glyphs";
 import type { Rect } from "../core/place";
 import type { BacklogLocation, ProjectBoardSettings } from "./model/settings";
 import { readSyncedSettings } from "./useBoardData";
-import type { Backlog, Kind, Ticket } from "./model/ticket";
+import type { Backlog, Kind, SignalLinks, Ticket } from "./model/ticket";
 import { isCollapsed, parseView, serializeView, setCollapsed, viewKey, type BoardView } from "./model/view-state";
 import { createTicket, failureOf, step, writeFields } from "./write";
 
@@ -113,6 +113,8 @@ export function Board(props: BoardProps) {
   const counts = useMemo(() => countByArea(areas, tickets), [areas, tickets]);
   const area = areas.find((a) => a.id === view?.area) ?? areas[0];
   const board = useMemo(() => (area ? buildArea(area, tickets) : null), [area, tickets]);
+  /** Signals by ID: a duplicate's "= S-NNN" opens the one it names. */
+  const signals = useMemo(() => new Map(tickets.filter((t) => t.kind === "signal").map((t) => [t.id, t])), [tickets]);
 
   const open = useCallback(
     (path: string) => {
@@ -140,16 +142,16 @@ export function Board(props: BoardProps) {
   );
 
   const write = useCallback(
-    async (ticket: Ticket, target: ColumnDef, parentChoice?: string | null) => {
+    async (ticket: Ticket, target: ColumnDef, triage?: SignalLinks) => {
       const plan = planDrop({
         ticket,
         target,
         backlog: location.path,
         moveDone: settings.moveDoneToDoneFolder,
         today: localDay(new Date()),
-        ...(parentChoice === undefined ? {} : { parentChoice }),
+        ...(triage === undefined ? {} : { triage }),
       });
-      if (plan.kind === "ask-parent") {
+      if (plan.kind === "ask-triage") {
         const column = document.querySelector(`[data-testid="column"][data-status="${CSS.escape(target.status)}"]`);
         if (column) setOverlay({ kind: "triage", ticket, target, anchor: rectOf(column.querySelector(".column__header") ?? column) });
         return;
@@ -296,6 +298,7 @@ export function Board(props: BoardProps) {
             solutions={solutions}
             saving={pending[ticket.path] !== undefined}
             error={errors[ticket.path]}
+            duplicate={ticket.links?.duplicateOf ? (signals.get(ticket.links.duplicateOf) ?? null) : null}
             onOpen={(t) => open(t.path)}
             onDismissError={(t) => dismissError(t.path)}
             onEdit={openEdit}
@@ -415,13 +418,13 @@ export function Board(props: BoardProps) {
         />
       ) : null}
       {overlay?.kind === "triage" ? (
-        <TriagePicker
+        <TriageDialog
           anchor={overlay.anchor}
           signal={overlay.ticket}
           tickets={tickets}
-          onPick={(problem) => {
+          onTriage={(links) => {
             setOverlay(null);
-            void write(overlay.ticket, overlay.target, problem);
+            void write(overlay.ticket, overlay.target, links);
           }}
           onCancel={() => setOverlay(null)}
           restoreFocus={focusSelector(cardSelector(overlay.ticket.path))}

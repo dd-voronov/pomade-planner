@@ -20,6 +20,7 @@ export function t(id: string, over: Partial<Ticket> = {}): Ticket {
     status: "planned",
     priority: null,
     parent: null,
+    links: kind === "signal" ? { problems: [], solutions: [], duplicateOf: null } : null,
     reporter: null,
     source: null,
     inDone,

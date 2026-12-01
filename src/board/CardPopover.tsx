@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 
+import { LinkChips } from "./LinkChips";
 import { ParentList } from "./ParentList";
 import { Popover } from "../core/Popover";
 import { PrioritySelect } from "./PrioritySelect";
@@ -23,9 +24,14 @@ interface CardPopoverProps {
   restoreFocus: () => void;
 }
 
-/** A card's right-click popover: its reporter (read-only), its priority and its parent, each change written at once. */
+/**
+ * A card's right-click popover: its reporter (read-only), its priority and its parent, each change
+ * written at once. A signal shows its links instead of a parent, read-only: the Triage dialog sets them.
+ */
 export function CardPopover({ anchor, ticket, tickets, busy, error, onEdit, onClose, restoreFocus }: CardPopoverProps) {
-  const parentKind = PARENT_KIND[ticket.kind];
+  const parentKind = ticket.kind === "signal" ? null : PARENT_KIND[ticket.kind];
+  const links = ticket.links;
+  const duplicate = useMemo(() => (links?.duplicateOf ? (tickets.find((t) => t.kind === "signal" && t.id === links.duplicateOf) ?? null) : null), [tickets, links]);
   const candidates = useMemo(() => parentCandidates(tickets, ticket.kind), [tickets, ticket.kind]);
   // The value just picked shows at once; the file read back after the write takes over.
   const [picked, setPicked] = useState<{ field: EditableField; value: string | null } | null>(null);
@@ -57,6 +63,20 @@ export function CardPopover({ anchor, ticket, tickets, busy, error, onEdit, onCl
           <div className="pop-field">
             <span className="pop-field__label">{KIND_NAME[parentKind]}</span>
             <ParentList candidates={candidates} value={shown("parent", ticket.parent)} mode="pick" onChange={(p) => change("parent", p)} label={KIND_NAME[parentKind]} />
+          </div>
+        ) : null}
+        {links !== null ? (
+          <div className="pop-field" data-testid="popover-links">
+            <span className="pop-field__label">
+              Links <span className="pop-field__hint">set when triaged</span>
+            </span>
+            {links.duplicateOf !== null || links.problems.length > 0 || links.solutions.length > 0 ? (
+              <div className="pop-chips">
+                <LinkChips links={links} duplicate={duplicate} />
+              </div>
+            ) : (
+              <span className="pop-form__note">None</span>
+            )}
           </div>
         ) : null}
         {error !== null ? (

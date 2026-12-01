@@ -3,9 +3,17 @@ import { connect, HostError, type HostClient } from "pomade-kit/sdk";
 import { describe, expect, it } from "vitest";
 
 import manifest from "../../apps/board/public/manifest.json" with { type: "json" };
+import { DEFAULT_AREAS } from "./model/areas";
+import { planDrop } from "./model/drop";
+import { t } from "./model/fixtures";
 import { chooseBacklogFolder, createTicket, Failure, saveSyncedSettings, setBacklogFolder, writeFields } from "./write";
 
 const B = "Projects/alpha/docs/roadmap";
+const TRIAGED_COLUMN = (() => {
+  const column = DEFAULT_AREAS[0]?.columns.find((c) => c.status === "triaged");
+  if (!column) throw new Error("no Triaged column");
+  return column;
+})();
 
 async function hostWith(files: Record<string, string>) {
   const fake = createFakeHost({ manifest, projects: [{ id: "alpha", name: "Alpha", root: "Projects/alpha" }], activeProject: "alpha", files });
@@ -87,6 +95,17 @@ describe("writeFields", () => {
       { key: "updated", value: "2026-11-17" },
     ]);
     expect(fake.readFile(`${B}/E-1.md`)).toBe("---\nid: E-1\nkind: epic\npriority: P0 # keep\nupdated: 2026-11-17\n---\nBody\n");
+  });
+
+  it("a signal's triage: one link a scalar, several a list, none removed, the rest of the file as it was", async () => {
+    const signal = "---\nid: S-1\nkind: signal\nstatus: new\nproblem: P-9\nsolution: [T-1, T-2]\nupdated: 2026-11-01\nsource: use\n---\nSeen.\n";
+    const { fake, host } = await hostWith({ [`${B}/S-1.md`]: signal });
+    const { mtimeMs } = await host.files.readFile({ path: `${B}/S-1.md` });
+    const ticket = { path: `${B}/S-1.md`, mtimeMs } as Parameters<typeof writeFields>[1];
+    const plan = planDrop({ ticket: { ...t("S-1", { status: "new" }), path: `${B}/S-1.md`, mtimeMs }, target: TRIAGED_COLUMN, backlog: B, moveDone: true, today: "2026-11-17", triage: { problems: ["P-12", "P-14"], solutions: [], duplicateOf: "S-0" } });
+    if (plan.kind !== "write") throw new Error(plan.kind);
+    await writeFields(host, ticket, plan.fields);
+    expect(fake.readFile(`${B}/S-1.md`)).toBe("---\nid: S-1\nkind: signal\nstatus: triaged\nproblem: [P-12, P-14]\nupdated: 2026-11-17\nsource: use\nduplicate_of: S-0\n---\nSeen.\n");
   });
 
   it("refuses a file changed since the board read it (the host's changed-on-disk), writing nothing", async () => {
