@@ -4,7 +4,7 @@
 // panel's three groups, each folding per project and kept across a restart; the counts that name
 // the signals that need you.
 
-import { expect, test, type FrameLocator, type Page } from "@playwright/test";
+import { expect, test, type FrameLocator, type Locator, type Page } from "@playwright/test";
 import type { JsonValue } from "pomade-kit/protocol";
 
 import { BOARD_URL, HARNESS_PORT } from "../playwright.config";
@@ -158,8 +158,9 @@ test.describe("Signals area", () => {
     const form = app.getByTestId("create-form");
     await expect(form).toBeVisible();
     await expect(app.getByTestId("create-preview")).toHaveText("S-006 · New");
-    // A signal's links are left to triage: no problem field.
-    await expect(app.getByTestId("create-parent")).toHaveCount(0);
+    // Problem and Solution are optional: "No problem" and "No solution" are picked at first.
+    await expect(form.locator('[data-testid="parent-option"][aria-selected="true"]')).toHaveText("No problem");
+    await expect(form.locator('[data-testid="solution-option"][aria-selected="true"]')).toHaveText("No solution");
     await app.getByTestId("create-title").fill("Tab strip flickers on resize");
     await app.getByTestId("create-source").fill("use");
     await shot(page, "t025-fake-create-signal");
@@ -171,6 +172,37 @@ test.describe("Signals area", () => {
     await app.getByTestId("area-problems").click();
     await expect(app.getByTestId("board-create")).toHaveCount(0);
     await expect(column(app, "backlog").getByTestId("column-add")).toBeVisible();
+  });
+});
+
+test.describe("New signal's links", () => {
+  test("Problem lists problems and Solution epics and tasks, open ones first; the picks are written as problem: and solution: and show as the card's chips", async ({ page }) => {
+    const app = await openSignals(page);
+    await app.getByTestId("board-create").click();
+    const form = app.getByTestId("create-form");
+    const ids = (options: Locator) => options.evaluateAll((els) => els.map((e) => e.getAttribute("data-id") ?? ""));
+    const problems = form.getByTestId("parent-option");
+    await expect(problems.first()).toHaveText("No problem");
+    expect((await ids(problems)).slice(1).every((id) => id.startsWith("P-"))).toBe(true);
+    await expect(problems.nth(1)).not.toHaveClass(/pick-option--closed/);
+    await expect(problems.last()).toHaveClass(/pick-option--closed/);
+    const solutions = form.getByTestId("solution-option");
+    await expect(solutions.first()).toHaveText("No solution");
+    expect((await ids(solutions)).slice(1).every((id) => /^[ET]-/.test(id))).toBe(true);
+    await expect(solutions.nth(1)).not.toHaveClass(/pick-option--closed/);
+    await expect(solutions.last()).toHaveClass(/pick-option--closed/);
+
+    await app.getByTestId("create-title").fill("Sync drops a conflict");
+    await form.getByTestId("parent-filter").fill("flaky");
+    await expect(form.locator('[data-testid="parent-option"][aria-selected="true"]')).toHaveAttribute("data-id", "P-002");
+    await form.getByTestId("solution-filter").fill("conflict resolution");
+    await expect(form.locator('[data-testid="solution-option"][aria-selected="true"]')).toHaveAttribute("data-id", "T-004");
+    await shot(page, "t025b-fake-create-signal-links");
+    await app.getByTestId("create-submit").click();
+
+    const path = `${ALPHA}/S-006-sync-drops-a-conflict.md`;
+    await expect.poll(() => readOrNull(page, path)).toBe(createdTicket({ id: "S-006", kind: "signal", title: "Sync drops a conflict", status: "new", parent: "P-002", solution: "T-004" }));
+    await expect(column(app, "new").locator('[data-id="S-006"]').getByTestId("card-link")).toHaveText(["P-002", "T-004"]);
   });
 });
 

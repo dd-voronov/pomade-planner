@@ -111,8 +111,11 @@ On Problems and Solutions, **+** on each open column's header; on Signals, which
 backlog folder, which creates in New (`createTarget`); and on an empty area its "+ New …" button —
 each opens the create form (`CreateForm`), hanging under its button and showing the ID it will
 take: kind (epic / task where the column takes both; fixed elsewhere), title (required), parent
-(optional; not for a signal — its links are left to triage), priority (P0–P3, default P2), and for a
-signal `source` (optional; empty, no `source:` is written). A signal is always created `new`. **Cancel** and **Create
+(optional), priority (P0–P3, default P2). A signal's form has instead of a parent two optional single
+picks, **Problem** (problems, `parentCandidates`) and **Solution** (epics and tasks,
+`linkCandidates`, open ones first), each a parent list with "No problem" / "No solution" first and
+four and a half rows tall, and `source` (optional; empty, no `source:` is written); more links are
+added at triage. A signal is always created `new`. **Cancel** and **Create
 <kind>** ("Creating…" while it writes). Enter submits from any field; Tab stays inside the form;
 Escape or a click outside closes it and returns focus to the button that opened it; the frame losing the focus
 closes it, focus left where the user sent it.
@@ -127,8 +130,8 @@ closes it, focus left where the user sent it.
   boundary; a title with nothing to slug gives `<ID>.md`. Created with the Host API's file create —
   the whole text at once.
 - **Text** (`newTicketContent`): the convention's keys in order — `id`, `kind`, `title`, `status`
-  (the column), `type: feature` (not on a signal), `priority`, the parent key when one is picked,
-  `created` / `updated` (today), `reporter`, then `source` when the form names one. A value YAML would read as anything but the same
+  (the column), `type: feature` (not on a signal), `priority`, the parent key when one is picked (a
+  signal's `problem:`), a signal's `solution:` when one is picked, `created` / `updated` (today), `reporter`, then `source` when the form names one. A value YAML would read as anything but the same
   string (`true`, `123`, `a: b`, a date) is double-quoted (`yamlString`). The body is `# <ID> —
   <title>` and the convention's empty sections: problem Problem · Outcome; epic Goal · Scope ·
   Acceptance; task Goal · Acceptance; a signal's description goes under its heading.

@@ -7,13 +7,17 @@ import type { ColumnDef } from "./model/areas";
 import { normalizeTitle } from "../core/text";
 import { DEFAULT_PRIORITY, KIND_NAME } from "./model/create";
 import { parentCandidates } from "./model/parents";
+import { linkCandidates, TAB_KINDS } from "./model/signal-links";
 import type { Rect } from "../core/place";
 import { PARENT_KIND, type Kind, type Ticket } from "./model/ticket";
 
 export interface CreateValues {
   kind: Kind;
   title: string;
+  /** The parent's ID; a signal's problem. */
   parent: string | null;
+  /** A signal's solution — an epic or task; `null` for other kinds. */
+  solution: string | null;
   priority: string;
   source: string;
 }
@@ -35,11 +39,12 @@ interface CreateFormProps {
   restoreFocus: () => void;
 }
 
-/** The create form ([[editing-drag-create]] "Create"): kind, title, parent, priority; a signal has title, priority and source — its links are left to triage. */
+/** The create form ([[editing-drag-create]] "Create"): kind, title, parent, priority; a signal has title, an optional problem and solution, priority and source — more links are added at triage. */
 export function CreateForm({ anchor, align, column, kinds, initialKind, tickets, nextIds, onSubmit, onClose, restoreFocus }: CreateFormProps) {
   const [kind, setKind] = useState<Kind>(initialKind !== undefined && kinds.includes(initialKind) ? initialKind : (kinds[0] ?? "task"));
   const [title, setTitle] = useState("");
   const [parent, setParent] = useState<string | null>(null);
+  const [solution, setSolution] = useState<string | null>(null);
   const [priority, setPriority] = useState(DEFAULT_PRIORITY);
   const [source, setSource] = useState("");
   const [busy, setBusy] = useState(false);
@@ -47,8 +52,9 @@ export function CreateForm({ anchor, align, column, kinds, initialKind, tickets,
   const titleInput = useRef<HTMLInputElement>(null);
   const form = useRef<HTMLFormElement>(null);
 
-  const parentKind = kind === "signal" ? null : PARENT_KIND[kind];
+  const parentKind = PARENT_KIND[kind];
   const candidates = useMemo(() => parentCandidates(tickets, kind), [tickets, kind]);
+  const solutions = useMemo(() => (kind === "signal" ? linkCandidates(tickets, TAB_KINDS.solutions) : []), [tickets, kind]);
 
   const submit = async (e?: FormEvent) => {
     e?.preventDefault();
@@ -61,7 +67,7 @@ export function CreateForm({ anchor, align, column, kinds, initialKind, tickets,
     }
     setBusy(true);
     setError(null);
-    const failed = await onSubmit({ kind, title: clean, parent, priority, source });
+    const failed = await onSubmit({ kind, title: clean, parent, solution: kind === "signal" ? solution : null, priority, source });
     if (failed !== null) {
       setBusy(false);
       setError(failed);
@@ -79,7 +85,7 @@ export function CreateForm({ anchor, align, column, kinds, initialKind, tickets,
   const name = KIND_NAME[kind].toLowerCase();
   return (
     <Popover anchor={anchor} align={align} label={`New ${name}`} testId="create-form" className="popover--form" onClose={onClose} restoreFocus={restoreFocus}>
-      <form ref={form} className="pop-form" onSubmit={(e) => void submit(e)} onKeyDown={onKeyDown} noValidate>
+      <form ref={form} className={`pop-form${kind === "signal" ? " pop-form--signal" : ""}`} onSubmit={(e) => void submit(e)} onKeyDown={onKeyDown} noValidate>
         <header className="pop-form__head">
           <span className="pop-form__title">New {name}</span>
           <span className="pop-form__meta" data-testid="create-preview">
@@ -105,6 +111,7 @@ export function CreateForm({ anchor, align, column, kinds, initialKind, tickets,
                     onChange={() => {
                       setKind(k);
                       setParent(null);
+                      setSolution(null);
                     }}
                   />
                   <span>{KIND_NAME[k]}</span>
@@ -139,6 +146,24 @@ export function CreateForm({ anchor, align, column, kinds, initialKind, tickets,
               {KIND_NAME[parentKind]} <span className="pop-field__hint">optional</span>
             </span>
             <ParentList key={kind} candidates={candidates} value={parent} mode="follow" onChange={setParent} label={KIND_NAME[parentKind]} disabled={busy} />
+          </div>
+        ) : null}
+
+        {kind === "signal" ? (
+          <div className="pop-field" data-testid="create-solution">
+            <span className="pop-field__label">
+              Solution <span className="pop-field__hint">optional</span>
+            </span>
+            <ParentList
+              candidates={solutions}
+              value={solution}
+              mode="follow"
+              onChange={setSolution}
+              label="Solution"
+              placeholder="Search epics and tasks by ID or title"
+              testId="solution"
+              disabled={busy}
+            />
           </div>
         ) : null}
 

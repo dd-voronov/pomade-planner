@@ -149,10 +149,13 @@ form's head shows the ID it will take and the column: "T-014 · Planned".
 | **Kind** | Epic / Task where the column takes both; fixed elsewhere |
 | **Title** | required |
 | **Problem** / **Epic** | optional parent of an epic or a task; typing picks the first match, ↑ ↓ move |
+| **Problem** / **Solution** | signals only; optional — one problem, and one epic or task the signal leads to; open ones first |
 | **Priority** | P0–P3, default P2 |
 | **Source** | signals only; optional — empty, no `source:` is written |
 
-A signal's form has Title, Priority and Source; its links are set when you triage it.
+A signal's form has Title, Problem, Solution, Priority and Source. A picked problem is written as
+`problem:`, a picked solution as `solution:`, and the card shows them as chips; "No problem" and
+"No solution" write nothing. More links are added when you triage it.
 Enter (from any field) or **Create task** creates; Esc or **Cancel** closes and focus returns to
 the button that opened it. The new file opens in an editor tab; its card appears with the next read.
 

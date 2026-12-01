@@ -83,6 +83,8 @@ export function createdTicket(t: {
   status: string;
   priority?: string;
   parent?: string;
+  /** A signal's `solution:`. */
+  solution?: string;
   /** Default: the Board's default reporter. */
   reporter?: string;
   source?: string;
@@ -96,6 +98,7 @@ export function createdTicket(t: {
     ...(t.kind === "signal" ? [] : ["type: feature"]),
     `priority: ${t.priority ?? "P2"}`,
     ...(t.parent === undefined ? [] : [`${t.kind === "task" ? "epic" : "problem"}: ${t.parent}`]),
+    ...(t.solution === undefined ? [] : [`solution: ${t.solution}`]),
     `created: ${day}`,
     `updated: ${day}`,
     `reporter: ${t.reporter ?? DEFAULT_REPORTER}`,

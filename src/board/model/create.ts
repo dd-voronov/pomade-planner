@@ -82,6 +82,8 @@ export interface NewTicket {
   priority: string;
   /** The parent's ID (`problem:` for an epic or signal, `epic:` for a task); `null` = none. */
   parent: string | null;
+  /** A signal's `solution:` — an epic or task; absent or `null` = none (ignored for other kinds). */
+  solution?: string | null;
   /** `reporter:` — the Board's reporter setting; empty = no `reporter:` key. */
   reporter: string;
   /** `source:` — empty = no `source:` key. */
@@ -103,12 +105,13 @@ const optional = (key: string, value: string): string[] => (value.trim() === "" 
 
 /**
  * A new ticket's text. Keys in the convention's order (Pomade process/backlog "One item = one file"; a
- * signal has no `type`): `id`, `kind`, `title`, `status`, `type`, `priority`, the parent key,
- * `created`, `updated`, `reporter`, `source`. Scalars written plain when they read back the same,
- * else quoted.
+ * signal has no `type`): `id`, `kind`, `title`, `status`, `type`, `priority`, the parent key (a
+ * signal's `problem:`), a signal's `solution:`, `created`, `updated`, `reporter`, `source`. Scalars
+ * written plain when they read back the same, else quoted.
  */
 export function newTicketContent(t: NewTicket): string {
   const parentKey = PARENT_KEY[t.kind];
+  const solution = t.kind === "signal" ? (t.solution ?? null) : null;
   const fields = [
     `id: ${t.id}`,
     `kind: ${t.kind}`,
@@ -117,6 +120,7 @@ export function newTicketContent(t: NewTicket): string {
     ...(t.kind === "signal" ? [] : ["type: feature"]),
     `priority: ${yamlString(t.priority)}`,
     ...(parentKey !== null && t.parent !== null ? [`${parentKey}: ${yamlString(t.parent)}`] : []),
+    ...(solution !== null ? [`solution: ${yamlString(solution)}`] : []),
     `created: ${t.today}`,
     `updated: ${t.today}`,
     ...optional("reporter", t.reporter),

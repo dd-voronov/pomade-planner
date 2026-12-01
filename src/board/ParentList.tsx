@@ -14,8 +14,12 @@ interface ParentListProps {
    */
   mode: "follow" | "pick";
   onChange: (parent: string | null) => void;
-  /** "Problem", "Epic". */
+  /** "Problem", "Epic", "Solution". */
   label: string;
+  /** The filter's placeholder; default "Search <label>s by ID or title". */
+  placeholder?: string;
+  /** The test ID prefix of the list's parts; default `parent`. */
+  testId?: string;
   /** Focus the filter when the popover opens. */
   autoFocus?: boolean;
   /** Offer "No <parent>" as the first option (off where a separate button says it). */
@@ -36,8 +40,8 @@ function ParentOption(ticket: Ticket) {
   );
 }
 
-/** A filterable parent list: a search field over a listbox whose first option is "No parent". */
-export function ParentList({ candidates, value, mode, onChange, label, autoFocus = false, withNone = true, disabled = false }: ParentListProps) {
+/** A filterable ticket list (a parent, or a signal's problem or solution): a search field over a listbox whose first option is "No <label>". */
+export function ParentList({ candidates, value, mode, onChange, label, placeholder, testId = "parent", autoFocus = false, withNone = true, disabled = false }: ParentListProps) {
   const name = label.toLowerCase();
   return (
     <PickList
@@ -48,12 +52,12 @@ export function ParentList({ candidates, value, mode, onChange, label, autoFocus
       mode={mode}
       onChange={onChange}
       label={label}
-      placeholder={`Search ${name}s by ID or title`}
+      placeholder={placeholder ?? `Search ${name}s by ID or title`}
       {...(withNone ? { noneLabel: `No ${name}` } : {})}
       emptyText={(query) => `No ${name} matches “${query}”`}
       renderOption={ParentOption}
       optionClass={closedClass}
-      testId="parent"
+      testId={testId}
       autoFocus={autoFocus}
       disabled={disabled}
     />

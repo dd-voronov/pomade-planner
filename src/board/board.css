@@ -921,6 +921,11 @@
   list-style: none;
 }
 
+/* A signal's form holds two lists, Problem and Solution: four and a half rows each, so it fits a short tab. */
+.pop-form--signal .pick-list__options {
+  max-height: 130px;
+}
+
 .pick-option {
   display: flex;
   align-items: center;

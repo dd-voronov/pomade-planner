@@ -181,6 +181,14 @@ describe("newTicketContent", () => {
     );
   });
 
+  it("a signal's problem: and solution: follow priority, problem first; none when not picked; solution only on a signal", () => {
+    const signal = { ...base, id: "S-003", kind: "signal" as const, title: "x", status: "new", reporter: "user" };
+    expect(newTicketContent({ ...signal, parent: "P-012", solution: "E-017" })).toContain("priority: P2\nproblem: P-012\nsolution: E-017\ncreated: 2026-11-17");
+    expect(newTicketContent({ ...signal, parent: null, solution: "T-031" })).toContain("priority: P2\nsolution: T-031\ncreated: 2026-11-17");
+    expect(newTicketContent({ ...signal, parent: null, solution: null })).not.toMatch(/^(problem|solution):/m);
+    expect(newTicketContent({ ...base, solution: "T-031" })).not.toMatch(/^solution:/m);
+  });
+
   it.each([
     ["user", "reporter: user\n"],
     ["claude", "reporter: claude\n"],
