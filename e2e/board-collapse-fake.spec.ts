@@ -13,7 +13,7 @@ import { shot } from "./fixtures/screens";
 const ALPHA = "Projects/alpha/private/roadmap";
 
 function harness(project: string): string {
-  const params = new URLSearchParams({ app: BOARD_URL, surface: "tab", icon: "board", project });
+  const params = new URLSearchParams({ app: BOARD_URL, surface: "tab", route: "board", project });
   return `http://localhost:${HARNESS_PORT}/index.html?${params.toString()}`;
 }
 

@@ -423,7 +423,9 @@ is due (soon included).
 - Body: overdue, then due-today items — "Overdue: Pay the tax · Due today: Buy printer ink, Upload
   invoices"; a recurring item that missed several runs reads "Bins (missed 3×)". Up to 3 names, then
   "+N more".
-- Click: the Planner tab opens at Workspace with Today selected.
+- Click: at Workspace, the Planner tab opens with Today selected. In a project, the toast's click
+  opens Pomade's Notices panel there; a click on the summary's row in it goes to Workspace and opens
+  the Planner tab on Today.
 - At most one per day. Nothing is posted later that day, and nothing when the boundary passes while
   Pomade stays open — the next start posts. A start before the boundary (01:30) still counts as
   yesterday.

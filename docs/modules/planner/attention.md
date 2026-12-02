@@ -65,7 +65,9 @@ due — soon included — one notification (`summaryOf`):
 ## Click
 
 The notice's action is `openApp` at route `today` in the Workspace: the Planner tab at Workspace,
-Today selected.
+Today selected. Pomade runs it from the toast only while the Workspace is in front; in a project the
+toast's click opens the Notices panel there, and the summary's row runs the action
+(`e2e/pomade-planner-attention.spec.ts`).
 A notification's action can open only the app's tab, not its panel, so the click lands on the tab.
 The tab selects Today once the Workspace is active, and picking another view there takes the tab
 back to route `planner`, so the next click selects Today again (`PlannerTab`).

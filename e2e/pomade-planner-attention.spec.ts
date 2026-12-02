@@ -178,7 +178,12 @@ test.describe("the Planner's badge and morning summary in a real Pomade", () => 
     await expect(badge()).toHaveText("3");
     await expect(badge()).toHaveAttribute("data-urgent", "true");
     expect(await there("Daily/2026-11-11.md")).toBe(true);
+    // The summary is the Workspace's notice: a click on its toast in another project opens the
+    // Notices panel there (Pomade's toast click stays in the project in front); its row goes on.
     await toasts().getByTestId("notice-toast-open").click();
+    const rows = page.getByTestId("notice-row");
+    await expect(rows).toHaveCount(1);
+    await rows.click();
     await expectWorkspaceToday();
   });
 
