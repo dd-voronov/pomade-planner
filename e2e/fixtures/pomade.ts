@@ -1,8 +1,8 @@
 // A real Pomade for the apps' specs: the built Electron app of the Pomade checkout
 // (scripts/pomade-dir.mjs: $POMADE_DIR, default the `Pomade` folder beside this repository — from
 // a git worktree too), launched against a throwaway workspace with an isolated user
-// data dir and home, the way Pomade's own e2e launches it (NODE_ENV=test, POMADE_WORKSPACE,
-// POMADE_USER_DATA; HOST-API §2 "Testing hook"). Nothing of the developer's own Pomade is read or
+// data dir and home, the way Pomade's own e2e launches it (NODE_ENV=test, POMADE_MAIN_WORKSPACE,
+// POMADE_MAIN_USER_DATA, POMADE_MAIN_HOME — Pomade main's own inputs; HOST-API §2 "Testing hook"). Nothing of the developer's own Pomade is read or
 // written. The checkout is only read: it must already hold a build (`out/main/index.js`) and its
 // Electron (`node_modules/electron`). Every launch is closed by the spec that made it.
 
@@ -127,7 +127,8 @@ export async function createPomadeFixture(projects: FixtureProject[] = DEFAULT_P
   };
 }
 
-/** The environment a `pomade` command or a Pomade launch gets: the fixture's dirs, nothing of the developer's Pomade. */
+/** The environment a `pomade` command or a Pomade launch gets: the fixture's dirs, nothing of the developer's Pomade.
+ *  Pomade main reads the `POMADE_MAIN_*` inputs; commands read the others. */
 export function pomadeEnv(fixture: PomadeFixture, extra: Record<string, string> = {}): Record<string, string> {
   const env: Record<string, string> = {};
   for (const [key, value] of Object.entries(process.env)) {
@@ -136,6 +137,9 @@ export function pomadeEnv(fixture: PomadeFixture, extra: Record<string, string> 
   return {
     ...env,
     NODE_ENV: "test",
+    POMADE_MAIN_WORKSPACE: fixture.workspaceRoot,
+    POMADE_MAIN_USER_DATA: fixture.userDataDir,
+    POMADE_MAIN_HOME: fixture.homeDir,
     POMADE_WORKSPACE: fixture.workspaceRoot,
     POMADE_USER_DATA: fixture.userDataDir,
     POMADE_HOME: fixture.homeDir,

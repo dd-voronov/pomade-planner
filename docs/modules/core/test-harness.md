@@ -70,7 +70,9 @@ generates backlogs in Pomade's convention.
 
 `e2e/fixtures/pomade.ts` launches the built Electron app of the Pomade checkout
 (`scripts/pomade-dir.mjs`: `$POMADE_DIR`, default the `Pomade` folder beside the main repository)
-with `NODE_ENV=test`, `POMADE_WORKSPACE`, `POMADE_USER_DATA` and `POMADE_HOME` in temp folders,
+with `NODE_ENV=test` and Pomade main's own inputs `POMADE_MAIN_WORKSPACE`, `POMADE_MAIN_USER_DATA` and
+`POMADE_MAIN_HOME` in temp folders (the same folders as `POMADE_WORKSPACE` / `POMADE_USER_DATA` /
+`POMADE_HOME` for the `pomade` command),
 the apps dev-linked (`POMADE_DEV_APPS`) or installed. The checkout is only read: it must hold a
 build (`out/main/index.js`) and its Electron; otherwise the specs fail and say so. The Planner's
 clock is seeded into `<userData>/app-state/pomade-planner/state.json` before the first launch.
