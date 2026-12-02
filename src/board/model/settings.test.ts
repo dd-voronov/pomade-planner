@@ -36,6 +36,12 @@ describe("parseSyncedSettings", () => {
     expect(parseSyncedSettings(text)).toEqual({ settings: { backlogPathPattern: "private/roadmap/", reporter }, problem: null });
   });
 
+  it("the default reporter is Owner, and a saved handle is kept as it is", () => {
+    expect(DEFAULT_REPORTER).toBe("Owner");
+    expect(parseSyncedSettings(null).settings.reporter).toBe("Owner");
+    expect(parseSyncedSettings('{"backlogPathPattern":"plans/","reporter":"nora"}').settings).toEqual({ backlogPathPattern: "plans/", reporter: "nora" });
+  });
+
   it.each([
     ["not json", "is not valid JSON"],
     ["[]", "is not a JSON object"],

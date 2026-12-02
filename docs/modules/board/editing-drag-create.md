@@ -136,14 +136,14 @@ closes it, focus left where the user sent it.
   <title>` and the convention's empty sections: problem Problem · Outcome; epic Goal · Scope ·
   Acceptance; task Goal · Acceptance; a signal's description goes under its heading.
 - **Reporter**: the Board's `reporter` setting as the settings file holds it at the create
-  (`readSyncedSettings`, so a change made in another tab or by hand counts), default `d.voronov`.
+  (`readSyncedSettings`, so a change made in another tab or by hand counts), default `Owner`.
 - The new file opens in an editor tab; its card appears with the next read.
 
 ## Reporter setting
 
 The settings page ([[backlog-location]] "Settings page"), section **New tickets** → **Reporter**:
 one field, the handle, showing what the settings file holds now (`normalizeReporter`: trimmed, no
-spaces — "A handle without spaces, like d.voronov." otherwise, nothing written). Enter or leaving
+spaces — "A handle without spaces, like Owner." otherwise, nothing written). Enter or leaving
 the field writes `reporter` into `Apps/pomade-board/settings.json` (`saveSyncedSettings`, every
 other key kept; the file is created when missing, a broken one is never overwritten and the field
 says why); an emptied field removes the key, so the default applies and the field shows it. It is

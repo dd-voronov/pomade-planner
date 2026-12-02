@@ -32,7 +32,7 @@ ever written into an item file.
 
 | What | Planner | Board |
 |---|---|---|
-| Synced settings, `<workspace>/Apps/<app id>/settings.json` | `Apps/pomade-planner/settings.json`: `tasksRoot` (workspace-relative; no default), `dailyNoteTemplate` (workspace-relative `.md`), `dayBoundary` (`H:MM`, default `3:00`), `projectFolders` (the project-id → folder map, [[projects]]) | `Apps/pomade-board/settings.json`: `backlogPathPattern` (default `private/roadmap/`, [[backlog-location]]), `reporter` (the handle written as `reporter:` on created tickets, default `d.voronov`, [[editing-drag-create]] "Reporter setting") |
+| Synced settings, `<workspace>/Apps/<app id>/settings.json` | `Apps/pomade-planner/settings.json`: `tasksRoot` (workspace-relative; no default), `dailyNoteTemplate` (workspace-relative `.md`), `dayBoundary` (`H:MM`, default `3:00`), `projectFolders` (the project-id → folder map, [[projects]]) | `Apps/pomade-board/settings.json`: `backlogPathPattern` (default `private/roadmap/`, [[backlog-location]]), `reporter` (the handle written as `reporter:` on created tickets, default `Owner`, [[editing-drag-create]] "Reporter setting") |
 | Per-project settings (Host API per-project app settings, kept per app id in the workspace config) | none | `backlogPath` (backlog folder override, relative to the project root), `moveDoneToDoneFolder` (default on) |
 | Machine-local state (Host API `state`), `<userData>/app-state/<app id>/` | the keys below | `board.view.<projectId>`, `board.needs-you.folds`, `board.settingsWritten` |
 

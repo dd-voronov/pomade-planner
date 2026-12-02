@@ -164,9 +164,9 @@ the button that opened it. The new file opens in an editor tab; its card appears
   IDs are never reused and gaps never filled. Re-checked when the file is written.
 - **File:** `<ID>-<slug>.md` — the title lowercased, words joined by `-`, accents folded, at most 60
   characters. An epic or task created in Done goes into `done/` (while the move setting is on).
-- **Reporter:** every new ticket gets `reporter:` from the Board's setting, `d.voronov` out of the
+- **Reporter:** every new ticket gets `reporter:` from the Board's setting, `Owner` out of the
   box. Change it: **⚙ Settings → New tickets → Reporter**, type the handle (no spaces), Enter.
-  Left empty, it goes back to `d.voronov`. The setting is workspace-wide
+  Left empty, it goes back to `Owner`. The setting is workspace-wide
   ([settings](settings.md#board)).
 - **Text:** see [Files and format › Tickets](files-and-format.md#tickets).
 

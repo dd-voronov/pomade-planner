@@ -2,7 +2,7 @@
 //
 // - Synced settings: `<workspace>/Apps/pomade-board/settings.json` (core/settings-file), git-synced
 //   with the workspace. The Board reads `backlogPathPattern` (default `private/roadmap/`): the backlog folder,
-//   relative to a project's root; and `reporter` (default `d.voronov`): the handle written as
+//   relative to a project's root; and `reporter` (default `Owner`): the handle written as
 //   `reporter:` on the tickets it creates. A missing file means every default; the app never
 //   creates it on read. A key with a wrong value falls back to its default on its own. Both are
 //   edited on the Board's settings page.
@@ -20,7 +20,7 @@ export const SYNCED_SETTINGS_PATH = settingsPathOf("pomade-board");
 /** The default backlog folder, relative to a project's root. */
 const DEFAULT_BACKLOG_FOLDER = "private/roadmap";
 export const DEFAULT_BACKLOG_PATTERN = `${DEFAULT_BACKLOG_FOLDER}/`;
-export const DEFAULT_REPORTER = "d.voronov";
+export const DEFAULT_REPORTER = "Owner";
 
 /** A frame that writes the synced settings tells the Board's other frames, which may not see the file's folder yet (state key). */
 export const SETTINGS_CHANGED_KEY = "board.settingsWritten";

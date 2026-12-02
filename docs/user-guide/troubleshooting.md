@@ -68,7 +68,7 @@ Pomade's file tree, `git mv`). The type is changed in the file's `type:`.
 | "… is outside <Project>. Choose a folder inside the project." | the picked folder isn't in the project | pick one inside it |
 | "… — using the defaults." above the board or on its settings page | `Apps/pomade-board/settings.json` isn't valid JSON, or has a bad `backlogPathPattern` or `reporter` | fix the file |
 | "Not saved: … Fix the file first." on the settings page | `Apps/pomade-board/settings.json` isn't a JSON object, so the Board won't write over it | fix the file, then save again |
-| "A handle without spaces, like d.voronov." under **Reporter** on the settings page | the handle has a space | type it without |
+| "A handle without spaces, like Owner." under **Reporter** on the settings page | the handle has a space | type it without |
 | Unreadable strip: "can't read — open to fix" | a ticket-named file whose frontmatter doesn't parse | click it, fix the YAML |
 | Unreadable strip: "status “wip” has no column — open to fix" | a status this area has no column for, or none | fix `status:` |
 | "Epics can't be in Backlog" while dragging | that column doesn't take this kind | drop elsewhere |
