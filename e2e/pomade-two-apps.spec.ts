@@ -11,7 +11,7 @@ import { dirname, join, resolve } from "node:path";
 import { expect, test, type ElectronApplication, type Page } from "@playwright/test";
 
 import { settled } from "./fixtures/planner";
-import { APP_VERSION, POMADE_BIN, createPomadeFixture, expectAppIcon, launchPomade, panelShown, pomadeEnv, type FixtureProject, type PomadeFixture } from "./fixtures/pomade";
+import { APP_VERSION, POMADE_BIN, createPomadeFixture, expectAppIcon, launchPomade, openBoardTab, panelShown, pomadeEnv, type FixtureProject, type PomadeFixture } from "./fixtures/pomade";
 import { shot } from "./fixtures/screens";
 
 const INSTALL_SCRIPT = resolve(import.meta.dirname, "../scripts/install-app.mjs");
@@ -101,7 +101,7 @@ async function expectPlannerWorks(page: Page): Promise<void> {
 /** The Board works: Alpha's Board tab shows the ticket of `tickets/`, and its panel is "Needs you". */
 async function expectBoardWorks(page: Page, fixture: PomadeFixture): Promise<void> {
   await page.getByTestId(`project-${fixture.projects.alpha as string}`).click();
-  await page.getByTestId(BOARD.icon).click();
+  await openBoardTab(page);
   const board = page.frameLocator(BOARD.tab);
   await expect(board.getByTestId("board")).toBeVisible();
   await expect(board.getByTestId("area-solutions")).toHaveText("Solutions1");
@@ -167,7 +167,7 @@ test.describe("both apps installed", () => {
 
   test("the Board reads its backlog pattern from Apps/pomade-board/settings.json, never from the Planner's file", async () => {
     await page.getByTestId(`project-${fixture.projects.beta as string}`).click();
-    await page.getByTestId(BOARD.icon).click();
+    await openBoardTab(page);
     const board = page.frameLocator(BOARD.tab);
     // Beta's tickets are only where the Planner's file names a pattern: the Board looks in tickets/ and finds none.
     await expect(board.getByTestId("choose-backlog-state")).toBeVisible();
@@ -178,7 +178,7 @@ test.describe("both apps installed", () => {
 
   test("the Board's per-project settings and its state are written under pomade-board; the Planner's files stay as they were", async () => {
     await page.getByTestId(`project-${fixture.projects.alpha as string}`).click();
-    await page.getByTestId(BOARD.icon).click();
+    await openBoardTab(page);
     const board = page.frameLocator(BOARD.tab);
     await expect(board.getByTestId("board")).toBeVisible();
     await board.getByTestId("area-problems").click();

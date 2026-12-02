@@ -72,11 +72,11 @@ interface Preset {
 const PLANNER_NOW = `${PLANNER_FIXTURE_DAY}T10:00`;
 
 const PRESETS: Preset[] = [
-  { label: "Board tab", app: "board", surface: "tab", icon: "board" },
-  { label: "Board · Beta (no backlog)", app: "board", surface: "tab", icon: "board", project: "beta" },
-  { label: "Board · Scale", app: "board", surface: "tab", icon: "board", project: "scale" },
-  { label: "Board · Delta", app: "board", surface: "tab", icon: "board", project: "delta" },
-  { label: "Board at Workspace", app: "board", surface: "tab", icon: "board", project: "workspace" },
+  { label: "Board tab", app: "board", surface: "tab", route: "board" },
+  { label: "Board · Beta (no backlog)", app: "board", surface: "tab", route: "board", project: "beta" },
+  { label: "Board · Scale", app: "board", surface: "tab", route: "board", project: "scale" },
+  { label: "Board · Delta", app: "board", surface: "tab", route: "board", project: "delta" },
+  { label: "Board at Workspace", app: "board", surface: "tab", route: "board", project: "workspace" },
   { label: "Needs-you panel", app: "board", surface: "panel", icon: "board" },
   { label: "Needs-you at Workspace", app: "board", surface: "panel", icon: "board", project: "workspace" },
   { label: "Planner onboarding", app: "planner", surface: "panel", icon: "planner" },

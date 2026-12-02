@@ -22,7 +22,10 @@ interface Open {
 }
 
 function harness({ project, surface = "tab", state }: Open): string {
-  const params = new URLSearchParams({ app: BOARD_URL, surface, icon: "board", project });
+  const params = new URLSearchParams({ app: BOARD_URL, surface, project });
+  // The Board icon opens the panel; the Board tab is the app's tab at its route.
+  if (surface === "panel") params.set("icon", "board");
+  else params.set("route", "board");
   if (state) params.set("state", JSON.stringify(state));
   return `http://localhost:${HARNESS_PORT}/index.html?${params.toString()}`;
 }

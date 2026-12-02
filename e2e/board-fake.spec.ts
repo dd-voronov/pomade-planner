@@ -13,7 +13,7 @@ const APP = BOARD_URL;
 const ALPHA = "Projects/alpha/private/roadmap";
 
 function harness(project?: string): string {
-  const params = new URLSearchParams({ app: APP, surface: "tab", icon: "board" });
+  const params = new URLSearchParams({ app: APP, surface: "tab", route: "board" });
   if (project !== undefined) params.set("project", project);
   return `http://localhost:${HARNESS_PORT}/index.html?${params.toString()}`;
 }

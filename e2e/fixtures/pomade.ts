@@ -168,6 +168,20 @@ export async function panelShown(page: Page, icon: string): Promise<void> {
   await frameShown(page);
 }
 
+/** The Board's strip icon and its panel's frame (test ids). */
+export const BOARD_ICON = "strip-app-pomade-board-board";
+export const BOARD_PANEL = "panel-frame-app-pomade-board-board";
+
+/**
+ * Open the active project's Board tab as a person does: the Board icon's panel ("Needs you" —
+ * the icon opens no tab), shown unless it already is, then its "Open Board in tab".
+ */
+export async function openBoardTab(page: Page): Promise<void> {
+  if ((await page.getByTestId(BOARD_ICON).getAttribute("aria-pressed")) !== "true") await page.getByTestId(BOARD_ICON).click();
+  await panelShown(page, BOARD_ICON);
+  await page.frameLocator(`[data-testid="${BOARD_PANEL}"]`).getByTestId("board-open-tab").click();
+}
+
 /**
  * The icon of app `appId` inside `container` (a strip icon, a new-tab menu row) shows the image at
  * `url`: drawn as a mask of that image filled with the text colour around it, so it follows

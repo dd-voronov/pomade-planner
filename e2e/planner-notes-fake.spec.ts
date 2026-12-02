@@ -397,7 +397,7 @@ test.describe("full tab and settings", () => {
     await shot(page, "e006-fake-tab-today");
   });
 
-  test("the panel's Open in tab opens the Planner tab", async ({ page }) => {
+  test("the panel's Open Planner in tab opens the Planner tab", async ({ page }) => {
     const a = await openPanel(page);
     await a.getByTestId("planner-open-tab").click();
     await expect.poll(() => opened(page)).toMatchObject({ kind: "app", route: "planner" });

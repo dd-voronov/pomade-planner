@@ -13,12 +13,10 @@ import { expect, test, type ElectronApplication, type FrameLocator, type Page } 
 import { DEFAULT_REPORTER } from "../src/board/model/settings";
 import { DELTA_TICKETS, SAMPLE_TICKETS, deltaBacklog, sampleBacklog, ticketFile, ticketPath, under } from "../test/fixtures/backlog";
 import { boxOf, card, column, createdTicket, drag, today, withFields, withStatus } from "./fixtures/board";
-import { createPomadeFixture, launchPomade, type PomadeFixture } from "./fixtures/pomade";
+import { BOARD_PANEL as PANEL, createPomadeFixture, launchPomade, openBoardTab, type PomadeFixture } from "./fixtures/pomade";
 import { shot } from "./fixtures/screens";
 
 const DIST = resolve(import.meta.dirname, "../dist/board");
-const ICON = "strip-app-pomade-board-board";
-const PANEL = "panel-frame-app-pomade-board-board";
 const WORKSPACE = "project-__workspace__";
 /** The Board tab ("Board", then its close button) — not a file tab whose name holds "board". */
 const BOARD_TAB = /^Board\b/;
@@ -61,7 +59,7 @@ test.describe("E-002 in a real Pomade", () => {
 
   async function openBoard(projectKey: string, area?: string): Promise<FrameLocator> {
     await page.getByTestId(`project-${fixture.projects[projectKey]}`).click();
-    await page.getByTestId(ICON).click();
+    await openBoardTab(page);
     await expect(page.getByTestId("tabstrip").getByRole("tab", { name: BOARD_TAB, selected: true })).toBeVisible();
     const b = board(page);
     await expect(b.getByTestId("board").or(b.getByTestId("choose-backlog-state"))).toBeVisible();
@@ -198,7 +196,7 @@ test.describe("E-002 in a real Pomade", () => {
 
   test("at Workspace the chooser and the “Needs you” list show the same counts, live", async () => {
     await page.getByTestId(WORKSPACE).click();
-    await page.getByTestId(ICON).click();
+    await openBoardTab(page);
     const p = panel(page);
     await expect(p.getByTestId("view-needs-you-panel")).toHaveAttribute("data-project", "__workspace__");
     const listed = (key: string) => p.locator(`[data-testid="needs-you-list-project"][data-project="${fixture.projects[key]}"]`).getByTestId("needs-you-list-count");

@@ -24,7 +24,7 @@ Pomade loads an app in an iframe; the surface it is opened on (`host.welcome.sur
 | Surface | Route | View |
 |---|---|---|
 | panel (Planner strip icon; loaded hidden at launch, `startOnLaunch`) | `planner` | Planner — and the badge, the morning summary and the day's daily note |
-| tab (`tabs.openApp`, new-tab menu) | `planner` or `""` | Planner tab |
+| tab (the Planner panel's **Open Planner in tab**, new-tab menu) | `planner` or `""` | Planner tab |
 | tab (`tabs.openApp`) | `settings` | Planner tab on its settings page |
 | tab (the morning summary's click) | `today` | Planner tab on the Workspace Today |
 | tab (a click on a row of the Planner panel) | `item?path=<file>` | Planner tab with that item's compact view open |
@@ -35,8 +35,8 @@ Pomade loads an app in an iframe; the surface it is opened on (`host.welcome.sur
 
 | Surface | Route | View |
 |---|---|---|
-| tab (Board strip icon, new-tab menu, the Workspace chooser's `tabs.openApp`) | `board` or `""` | Board |
-| panel (Board strip icon) | `needs-you` | Needs you |
+| tab (the Needs-you panel's **Open Board in tab**, new-tab menu, the Workspace chooser's `tabs.openApp`) | `board` or `""` | Board |
+| panel (Board strip icon; it opens no tab) | `needs-you` | Needs you |
 
 The Planner's command, `pomade-planner today [--project <name>] [--json] [--date YYYY-MM-DD]` (`docs/modules/planner/today-command.md`): Pomade links it
 into its command folder on install, so it is on `PATH` in Pomade's terminals and — once the PATH

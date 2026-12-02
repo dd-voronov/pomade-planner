@@ -30,7 +30,7 @@ const FILES: Record<string, string> = {
 };
 
 function harness(): string {
-  const params = new URLSearchParams({ app: BOARD_URL, surface: "tab", icon: "board", project: "delta" });
+  const params = new URLSearchParams({ app: BOARD_URL, surface: "tab", route: "board", project: "delta" });
   return `http://localhost:${HARNESS_PORT}/index.html?${params.toString()}`;
 }
 

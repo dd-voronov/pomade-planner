@@ -3,7 +3,7 @@
 // the first Pomade start after 03:00 (the Planner's hidden launch frame) and pinned with its progress, ticked in Pomade's editor,
 // nothing new on a relaunch the same day, no note for the days Pomade wasn't opened; a thought from
 // the overlay, resolved; a note archived; a task pinned in QuizLab's Project view; the daily note
-// unpinned for a day; `type:` changed in Pomade's editor; "Open in tab" on the same view; the
+// unpinned for a day; `type:` changed in Pomade's editor; "Open Planner in tab" on the same view; the
 // template setting; `pomade-planner today` naming the note. The Planner's clock is its
 // `test.clock` hook, seeded into the app state before the first launch so the Planner never runs
 // on the Mac's own day.
@@ -329,7 +329,7 @@ test.describe("daily notes, notes, thoughts and pins in a real Pomade", () => {
     expect(await text("Daily/2026-11-11.md")).toBe(fromTemplate("2026-11-11"));
   });
 
-  test("Open in tab opens the Planner as a tab with the same view selected, rows with their excerpts; its settings page holds the template", async () => {
+  test("Open Planner in tab opens the Planner as a tab with the same view selected, rows with their excerpts; its settings page holds the template", async () => {
     const p = await openPanel();
     await p.getByTestId("view-all").click();
     await p.getByTestId("planner-open-tab").click();

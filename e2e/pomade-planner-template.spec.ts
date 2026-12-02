@@ -44,7 +44,7 @@ test.describe("the daily-note template chosen in a real Pomade", () => {
     }, answers);
   const pickRequests = async () => (await app?.evaluate(() => (globalThis as { __pomadePick?: PickHook }).__pomadePick?.requests)) ?? [];
 
-  /** The Planner's settings page in its tab: the panel, Open in tab, then Settings. */
+  /** The Planner's settings page in its tab: the panel, Open Planner in tab, then Settings. */
   async function openSettings(): Promise<FrameLocator> {
     if ((await page.getByTestId(ICON).getAttribute("aria-pressed")) !== "true") await page.getByTestId(ICON).click();
     await panelShown(page, ICON);

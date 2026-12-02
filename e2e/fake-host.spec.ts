@@ -39,7 +39,7 @@ function noPageErrors(page: Page): Error[] {
 }
 
 const SURFACES: { name: string; open: Open; view: string; title: string | null; shot: string }[] = [
-  { name: "the Board icon's tab", open: { app: "board", surface: "tab", icon: "board" }, view: "board", title: null, shot: "board-tab" },
+  { name: "the Board tab", open: { app: "board", surface: "tab", route: "board" }, view: "board", title: null, shot: "board-tab" },
   { name: "the Board icon's panel", open: { app: "board", surface: "panel", icon: "board" }, view: "view-needs-you-panel", title: null, shot: "needs-you-panel" },
   { name: "the Board's new-tab default view", open: { app: "board", surface: "tab" }, view: "board", title: null, shot: "board-default-tab" },
   { name: "the Planner icon's panel", open: { app: "planner", surface: "panel", icon: "planner" }, view: "view-planner-panel", title: "Where should your tasks live?", shot: "planner-panel" },
@@ -79,7 +79,7 @@ test("each app is hosted with its own manifest: its id, and only its own strip i
 test("the page background follows the surface and stays light in a dark system appearance", async ({ page }) => {
   const background = () => app(page).locator("html").evaluate((el) => getComputedStyle(el).backgroundColor);
   await page.emulateMedia({ colorScheme: "dark" });
-  await page.goto(harness({ app: "board", surface: "tab", icon: "board" }));
+  await page.goto(harness({ app: "board", surface: "tab", route: "board" }));
   await expect(app(page).getByTestId("board")).toBeVisible();
   await expect.poll(background).toBe("rgb(255, 255, 255)");
 
@@ -93,7 +93,7 @@ test("the page background follows the surface and stays light in a dark system a
 test("each frame follows Pomade's theme — welcome.theme on its root, then every theme.changed — never the Mac's appearance", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   for (const open of [
-    { app: "board", surface: "tab", icon: "board" },
+    { app: "board", surface: "tab", route: "board" },
     { app: "board", surface: "panel", icon: "board" },
     { app: "planner", surface: "panel", icon: "planner" },
     { app: "planner", surface: "tab", route: "planner" },

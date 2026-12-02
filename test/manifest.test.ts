@@ -149,12 +149,11 @@ describe("the Board's manifest", () => {
     expect(m).toMatchObject({ id: "pomade-board", name: "Board" });
   });
 
-  it("has one strip icon, Board, that opens the Board tab and fills the panel with Needs you", () => {
+  it("has one strip icon, Board, that fills the panel with Needs you and opens no tab; the panel's button opens the Board tab", () => {
     const strip = m.strip ?? [];
-    expect(strip.map((s) => [s.id, s.title, s.action])).toEqual([["board", "Board", "both"]]);
-    expect(boardView("tab", resolveFrameTarget(strip, "tab", "board").route)).toBe("board-tab");
-    expect(resolveFrameTarget(strip, "panel", "board").route).toBe(ROUTES.needsYou);
-    expect(boardView("panel", ROUTES.needsYou)).toBe("needs-you-panel");
+    expect(strip.map((s) => [s.id, s.title, s.action])).toEqual([["board", "Board", "panel"]]);
+    expect(boardView("panel", resolveFrameTarget(strip, "panel", "board").route)).toBe("needs-you-panel");
+    expect(boardView("tab", ROUTES.board)).toBe("board-tab");
   });
 
   it("starts nothing at launch and declares no shortcut and no command", () => {

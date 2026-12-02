@@ -4,6 +4,8 @@ import type { ProjectRef } from "pomade-kit/protocol";
 
 import { EmptyState } from "../core/EmptyState";
 import { useActiveProject } from "../core/host";
+import { OpenAppInTabButton } from "../core/OpenInTab";
+import { ROUTES } from "../core/views";
 import { Groups, needsYouGlyph as glyph, nothingText, useNeedsYouFolds } from "./NeedsYouGroups";
 import { NeedsYouWorkspace } from "./NeedsYouWorkspace";
 import { needsYou, needsYouCount } from "./model/needs-you";
@@ -45,9 +47,20 @@ function ProjectNeedsYou({ host, project }: { host: HostClient; project: Project
   );
 }
 
-/** The Board icon's side panel ([[needs-you]]): what waits on you — for the active project, or the workspace's projects at Workspace. */
+/**
+ * The Board icon's side panel ([[needs-you]]): a header with "Open Board in tab" — the Planner
+ * panel's button, in the same place — over what waits on you, for the active project or the
+ * workspace's projects at Workspace.
+ */
 export function NeedsYouPanel({ host }: { host: HostClient }) {
   const project = useActiveProject(host);
-  if (project.kind === "workspace") return <NeedsYouWorkspace host={host} />;
-  return <ProjectNeedsYou key={project.id} host={host} project={project} />;
+  return (
+    <div className="ny-panel">
+      <header className="ny-header">
+        <h1 className="ny-header__title">Needs you</h1>
+        <OpenAppInTabButton host={host} app="Board" route={ROUTES.board} testId="board-open-tab" />
+      </header>
+      {project.kind === "workspace" ? <NeedsYouWorkspace host={host} /> : <ProjectNeedsYou key={project.id} host={host} project={project} />}
+    </div>
+  );
 }

@@ -11,11 +11,10 @@ import { expect, test, type ElectronApplication, type FrameLocator, type Page } 
 
 import { BROKEN_TICKET, SAMPLE_TICKETS, sampleBacklog, scaleBacklog, ticketFile, ticketPath, under } from "../test/fixtures/backlog";
 import { card, column, drag, idsIn, today, withStatus } from "./fixtures/board";
-import { createPomadeFixture, launchPomade, queuePickerAnswers, type PomadeFixture } from "./fixtures/pomade";
+import { createPomadeFixture, launchPomade, openBoardTab, queuePickerAnswers, type PomadeFixture } from "./fixtures/pomade";
 import { shot } from "./fixtures/screens";
 
 const DIST = resolve(import.meta.dirname, "../dist/board");
-const ICON = "strip-app-pomade-board-board";
 const WORKSPACE = "project-__workspace__";
 
 function spec(id: string) {
@@ -58,7 +57,7 @@ test.describe("the Board in a real Pomade", () => {
 
   async function openBoard(projectKey: string): Promise<FrameLocator> {
     await page.getByTestId(`project-${fixture.projects[projectKey]}`).click();
-    await page.getByTestId(ICON).click();
+    await openBoardTab(page);
     await expect(page.getByTestId("tabstrip").getByRole("tab", { name: "Board", selected: true })).toBeVisible();
     const app = board(page);
     await expect(app.getByTestId("board").or(app.getByTestId("choose-backlog-state")).or(app.getByTestId("project-chooser"))).toBeVisible();
@@ -266,7 +265,7 @@ test.describe("the Board in a real Pomade", () => {
 
   test("at Workspace the Board tab lists the projects with a backlog and their open counts; clicking one opens its board", async () => {
     await page.getByTestId(WORKSPACE).click();
-    await page.getByTestId(ICON).click();
+    await openBoardTab(page);
     const chooser = board(page);
     const rows = chooser.getByTestId("chooser-project");
     await expect(rows).toHaveCount(3);

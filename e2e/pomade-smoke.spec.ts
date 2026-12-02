@@ -10,7 +10,7 @@ import { join, resolve } from "node:path";
 import { expect, test, type ElectronApplication, type FrameLocator, type Locator, type Page } from "@playwright/test";
 
 import { shot } from "./fixtures/screens";
-import { APP_VERSION, BOARD_BUILD, BOTH_BUILDS, POMADE_BIN, createPomadeFixture, expectAppIcon, launchPomade, pomadeEnv, type PomadeFixture } from "./fixtures/pomade";
+import { APP_VERSION, BOARD_BUILD, BOTH_BUILDS, POMADE_BIN, createPomadeFixture, expectAppIcon, launchPomade, openBoardTab, pomadeEnv, type PomadeFixture } from "./fixtures/pomade";
 
 const INSTALL_SCRIPT = resolve(import.meta.dirname, "../scripts/install-app.mjs");
 
@@ -44,9 +44,9 @@ function inkOf(icon: Locator): Promise<string> {
   });
 }
 
-/** Board icon → a "Board" tab showing the Board, and the Needs-you panel; Planner icon → the Planner panel. */
+/** Board icon → the Needs-you panel, whose Open Board in tab opens a "Board" tab showing the Board; Planner icon → the Planner panel. */
 async function expectSurfaces(page: Page, shots: string | null): Promise<void> {
-  await page.getByTestId(ICON.board).click();
+  await openBoardTab(page);
   await expect(page.getByTestId("tabstrip").getByRole("tab", { name: "Board", selected: true })).toBeVisible();
   await expect(page.frameLocator(BOARD_TAB).getByTestId("board")).toBeVisible();
   await expect(page.frameLocator(BOARD_TAB).getByTestId("area-solutions")).toHaveText("Solutions1");
@@ -60,13 +60,14 @@ async function expectSurfaces(page: Page, shots: string | null): Promise<void> {
   if (shots) await shot(page, `${shots}-planner`);
 }
 
-/** A copy of the Board's build changed the way a new build changes: a new version, a renamed strip icon and a new page title. */
+/** A copy of the Board's build changed the way a new build changes: a new version, the app and its strip icon renamed, and a new page title. */
 async function writeChangedBuild(): Promise<string> {
   const folder = await mkdtemp(join(tmpdir(), "pomade-board-build-"));
   await cp(BOARD_BUILD, folder, { recursive: true });
   const manifestPath = join(folder, "manifest.json");
-  const manifest = JSON.parse(await readFile(manifestPath, "utf8")) as { version: string; strip: { id: string; title: string }[] };
+  const manifest = JSON.parse(await readFile(manifestPath, "utf8")) as { version: string; name: string; strip: { id: string; title: string }[] };
   manifest.version = "0.1.1";
+  manifest.name = "Board (updated)";
   manifest.strip = manifest.strip.map((icon) => ({ ...icon, title: "Board (updated)" }));
   await writeFile(manifestPath, JSON.stringify(manifest, null, 2));
   const indexPath = join(folder, "index.html");
@@ -89,7 +90,7 @@ test.describe("dev-linked into a real Pomade", () => {
     await fixture.cleanup();
   });
 
-  test("shows the Planner's and the Board's icons; Board opens a tab and Needs you, Planner fills the panel", async () => {
+  test("shows the Planner's and the Board's icons; Board fills the panel with Needs you, which opens the Board tab; Planner fills the panel", async () => {
     await expectStripIcons(page);
     await shot(page, "pomade-devlink-strip");
     await expectSurfaces(page, "pomade-devlink");
@@ -123,7 +124,7 @@ test.describe("dev-linked into a real Pomade", () => {
 
   test("in a dark system appearance the apps stay light, like Pomade", async () => {
     await page.emulateMedia({ colorScheme: "dark" });
-    await page.getByTestId(ICON.board).click();
+    await openBoardTab(page);
     const html = page.frameLocator(BOARD_TAB).locator("html");
     await expect(page.frameLocator(BOARD_TAB).getByTestId("board")).toBeVisible();
     await expect.poll(() => html.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(255, 255, 255)");
@@ -167,7 +168,7 @@ test.describe("installed into a real Pomade", () => {
 
   test("reinstalling a changed build of one app updates it without a Pomade restart, and leaves the other running", async () => {
     const tabFrame = page.frameLocator(BOARD_TAB);
-    await page.getByTestId(ICON.board).click();
+    await openBoardTab(page);
     await expect(tabFrame.getByTestId("board")).toBeVisible();
     // A mark on each running frame: a reloaded frame no longer has it.
     const mark = (f: FrameLocator) =>
@@ -179,7 +180,7 @@ test.describe("installed into a real Pomade", () => {
     await mark(frame(page, PANEL.planner));
 
     changedBuild = await writeChangedBuild();
-    expect(install(changedBuild)).toContain("Board 0.1.1 (pomade-board)");
+    expect(install(changedBuild)).toContain("Board (updated) 0.1.1 (pomade-board)");
 
     await expectStripIcons(page, "Board (updated)");
     await expect.poll(() => marked(tabFrame)).toEqual(["Board (updated)", null]);
@@ -190,7 +191,7 @@ test.describe("installed into a real Pomade", () => {
     await shot(page, "pomade-installed-after-update");
   });
 
-  test("the Board tab opened from the renamed strip icon takes the icon's new title", async () => {
+  test("the open Board tab — the app's own, opened from the panel — takes the app's new name", async () => {
     const tabs = page.getByTestId("tabstrip").getByRole("tab");
     await expect(tabs.filter({ hasText: "Board (updated)" })).toHaveCount(1);
     await expect(tabs.filter({ hasText: /^Board$/ })).toHaveCount(0);

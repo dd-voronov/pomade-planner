@@ -15,7 +15,7 @@ const SETTINGS = "Apps/pomade-board/settings.json";
 const DELTA = "Projects/delta/private/roadmap";
 
 function harness(project: string, options: { manual?: boolean; theme?: "dark" } = {}): string {
-  const params = new URLSearchParams({ app: BOARD_URL, surface: "tab", icon: "board", project });
+  const params = new URLSearchParams({ app: BOARD_URL, surface: "tab", route: "board", project });
   if (options.manual) params.set("mount", "manual");
   if (options.theme) params.set("theme", options.theme);
   return `http://localhost:${HARNESS_PORT}/index.html?${params.toString()}`;
@@ -374,7 +374,7 @@ test.describe("every open board follows the page", () => {
     await writeFile(page, "Projects/beta/elsewhere/E-060-third-place.md", ticketFile({ id: "E-060", kind: "epic", title: "Third place", status: "planned" }));
     await page.evaluate(() => {
       window.mountNow();
-      window.mountNow({ surface: "tab", icon: "board" });
+      window.mountNow({ surface: "tab", route: "board" });
     });
     const settings = frame(page, 0);
     const other = frame(page, 1);

@@ -7,6 +7,7 @@ import { EmptyState } from "../core/EmptyState";
 import { GearGlyph } from "../core/glyphs";
 import { OPEN_HINT_PANEL, OPEN_HINT_TAB } from "../core/hints";
 import { errorText, useActiveProject } from "../core/host";
+import { OpenAppInTabButton } from "../core/OpenInTab";
 import { itemRoute, quickAddOverlay, ROUTES, type QuickAddPrefill } from "../core/views";
 import { useClock, usePlannerDay, type Clock } from "./clock";
 import { dailyNotePath } from "./model/daily";
@@ -41,7 +42,6 @@ import { DailyCard } from "./DailyCard";
 import { DeleteConfirm } from "./DeleteConfirm";
 import { GroupHeading, type GroupHeadingProps } from "./GroupHeading";
 import { ItemPane, ItemSplit } from "./ItemPane";
-import { OpenInTabGlyph } from "./OpenInTabGlyph";
 import { PlannerGlyph } from "./PlannerGlyph";
 import { RowMenu, useRowMenu, type RowMenuTrigger } from "./RowMenu";
 import { TaskRow, UnreadableRow, type RowAction, type RowSelect } from "./TaskRow";
@@ -1026,9 +1026,7 @@ function Views({ host, surface, clock, settings, items, reload, testId, onShowSe
           </button>
           {surface === "panel" ? (
             <>
-              <button type="button" className="icon-btn" aria-label="Open in tab" data-tip="Open in tab" data-testid="planner-open-tab" onClick={() => void host.tabs.openApp({ route: ROUTES.planner }).catch(() => undefined)}>
-                <OpenInTabGlyph />
-              </button>
+              <OpenAppInTabButton host={host} app="Planner" route={ROUTES.planner} testId="planner-open-tab" />
               <PanelMenu host={host} button={trim.startButton} select={selectToggle} />
             </>
           ) : (

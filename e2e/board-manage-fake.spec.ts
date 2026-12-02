@@ -15,7 +15,10 @@ const ALPHA = "Projects/alpha/private/roadmap";
 const DELTA = "Projects/delta/private/roadmap";
 
 function harness(project: string, surface: "tab" | "panel" = "tab"): string {
-  const params = new URLSearchParams({ app: APP, surface, icon: "board", project });
+  const params = new URLSearchParams({ app: APP, surface, project });
+  // The Board icon opens the panel; the Board tab is the app's tab at its route.
+  if (surface === "panel") params.set("icon", "board");
+  else params.set("route", "board");
   return `http://localhost:${HARNESS_PORT}/index.html?${params.toString()}`;
 }
 
@@ -414,7 +417,7 @@ test.describe("Needs you", () => {
     // The Board tab on the same fake host: the Owner drags E-017 from Review to Reviewed.
     await page.evaluate(() => {
       window.mounted?.close();
-      window.mountNow({ surface: "tab", icon: "board" });
+      window.mountNow({ surface: "tab", route: "board" });
     });
     const board = frame(page);
     await board.getByTestId("area-solutions").click();

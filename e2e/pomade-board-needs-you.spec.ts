@@ -1,7 +1,9 @@
 // "Needs you" at Workspace in a real Pomade ($POMADE_DIR, e2e/fixtures/pomade.ts) with the app
 // dev-linked, on real files: Alpha (the sample backlog) and Delta (two tickets in review) hold
 // something that waits, Beta has no backlog. The list of projects, a project and "All projects" a
-// click in, the row back, live reads, and Pomade switching to a ticket's project.
+// click in, the row back, live reads, and Pomade switching to a ticket's project. T-030: the Board
+// icon opens the panel and no tab; the panel's Open Board in tab opens the Board tab on the active
+// project — at Workspace its project chooser.
 
 import { readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
@@ -9,7 +11,8 @@ import { join, resolve } from "node:path";
 import { expect, test, type ElectronApplication, type FrameLocator, type Locator, type Page } from "@playwright/test";
 
 import { DELTA_TICKETS, deltaBacklog, sampleBacklog, ticketFile, ticketPath, under } from "../test/fixtures/backlog";
-import { createPomadeFixture, launchPomade, panelShown, type PomadeFixture } from "./fixtures/pomade";
+import { frameShown } from "./fixtures/frames";
+import { createPomadeFixture, launchPomade, openBoardTab, panelShown, type PomadeFixture } from "./fixtures/pomade";
 import { shot } from "./fixtures/screens";
 
 const DIST = resolve(import.meta.dirname, "../dist/board");
@@ -60,6 +63,32 @@ test.describe("“Needs you” at Workspace in a real Pomade", () => {
   test.afterAll(async () => {
     await app?.close();
     await fixture.cleanup();
+  });
+
+  test("the Board icon shows the panel and opens no tab; Open Board in tab opens the Board tab — at Workspace the chooser, in a project its board", async () => {
+    const tabs = page.getByTestId("tabstrip").getByRole("tab");
+    const boardTab = page.frameLocator('[data-testid="app-frame-pomade-board"]:visible');
+    await page.getByTestId(WORKSPACE).click();
+    const before = await tabs.count();
+    await atWorkspace();
+    // A moment for a tab Pomade would open with the panel.
+    await frameShown(page);
+    await expect(tabs).toHaveCount(before);
+    await expect(tabs.filter({ hasText: /^Board/ })).toHaveCount(0);
+    await expect(page.getByTestId("app-frame-pomade-board")).toHaveCount(0);
+    await shot(page, "t030-pomade-board-icon-panel-only");
+
+    const open = p.getByTestId("board-open-tab");
+    await expect(open).toHaveAccessibleName("Open Board in tab");
+    await open.click();
+    await expect(tabs.filter({ hasText: /^Board/ }).and(page.getByRole("tab", { selected: true }))).toHaveCount(1);
+    await expect(boardTab.getByTestId("project-chooser")).toBeVisible();
+
+    // Each project keeps its own side panel: Alpha's shows Files until the Board icon is clicked there.
+    await page.getByTestId(`project-${id("alpha")}`).click();
+    await openBoardTab(page);
+    await expect(boardTab.getByTestId("board")).toHaveAttribute("data-project", id("alpha"));
+    await shot(page, "t030-pomade-open-board-in-tab");
   });
 
   test("the panel shows “All projects” and the two projects with their counts, and no ticket; a click on one shows only its tickets; back returns; “All projects” shows both projects' sections", async () => {

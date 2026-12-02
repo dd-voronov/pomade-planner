@@ -11,7 +11,7 @@ import { expect, test, type ElectronApplication, type FrameLocator, type Page } 
 
 import { deltaBacklog, sampleBacklog, under } from "../test/fixtures/backlog";
 import { row } from "./fixtures/planner";
-import { BOTH_BUILDS, createPomadeFixture, launchPomade, panelShown, type PomadeFixture } from "./fixtures/pomade";
+import { BOTH_BUILDS, createPomadeFixture, launchPomade, openBoardTab, panelShown, type PomadeFixture } from "./fixtures/pomade";
 import { shot } from "./fixtures/screens";
 
 const BOARD_ICON = "strip-app-pomade-board-board";
@@ -86,7 +86,7 @@ test.describe("a project deleted in a real Pomade", () => {
 
   test("the Board tab at Workspace: the deleted project leaves the chooser", async () => {
     await page.getByTestId(WORKSPACE).click();
-    await page.getByTestId(BOARD_ICON).click();
+    await openBoardTab(page);
     const chooser = page.frameLocator('[data-testid="app-frame-pomade-board"]:visible');
     const rows = () => chooser.getByTestId("chooser-project").evaluateAll((els) => els.map((e) => e.getAttribute("data-project")));
     await expect(chooser.getByTestId("project-chooser")).toBeVisible();

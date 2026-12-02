@@ -1012,11 +1012,45 @@
 
 /* ── Needs you (the Board icon's side panel, 240px and up) ── */
 
-.needs-you {
+/* The header stays put while the content under it scrolls; its metrics are the Planner panel's
+   header's (planner.css), so "Open Board in tab" sits where "Open Planner in tab" does. */
+
+.ny-panel {
   display: flex;
   flex-direction: column;
+  height: 100%;
+  min-width: 0;
+}
+
+.ny-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  height: var(--tabstrip-h);
+  padding: 0 var(--space-1) 0 var(--space-3);
+  border-bottom: 1px solid var(--border);
+  background: var(--panel);
+}
+
+.ny-header__title {
+  overflow: hidden;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.needs-you {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   gap: var(--space-3);
-  min-height: 100%;
+  min-height: 0;
+  overflow-y: auto;
   padding: var(--space-2);
 }
 

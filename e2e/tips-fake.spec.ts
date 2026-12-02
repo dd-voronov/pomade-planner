@@ -1,11 +1,12 @@
 // T-002 on the fake host: the Planner's header (the tab's gear; the panel's first level — views,
-// +, Open in tab, ⋯ — down to the 160px minimum), and the tooltips of the app's own controls
+// +, Open Planner in tab, ⋯ — down to the 160px minimum), and the tooltips of the app's own controls
 // (src/core/Tips.tsx): on hover after a short rest, at once on keyboard focus, inside the frame's
 // edges, gone on a press, Escape and the pointer leaving — in the Planner and on the Board. T-018:
 // every explaining control of the Planner uses that tooltip instead of a `title`, and a row's
 // title says what a click and a ⌘-click do after a second. T-024: the hints of the mechanics no
 // control showed — a row's and a card's menu keys, a card's drag keys, select mode's ranges, the
-// date fields' phrases and the picker's back key.
+// date fields' phrases and the picker's back key. T-030: the panels' Open Planner in tab and Open
+// Board in tab — one button, in the same place.
 
 import { expect, test, type FrameLocator, type Locator, type Page } from "@playwright/test";
 
@@ -33,7 +34,7 @@ function plannerOn(surface: "tab" | "panel", open: { panelWidth?: number; tasks?
   return `http://localhost:${HARNESS_PORT}/index.html?${params.toString()}`;
 }
 
-const board = `http://localhost:${HARNESS_PORT}/index.html?${new URLSearchParams({ app: BOARD_URL, surface: "tab", icon: "board" }).toString()}`;
+const board = `http://localhost:${HARNESS_PORT}/index.html?${new URLSearchParams({ app: BOARD_URL, surface: "tab", route: "board" }).toString()}`;
 
 const app = (page: Page): FrameLocator => page.frameLocator("#stage iframe >> nth=0");
 const tip = (a: FrameLocator): Locator => a.getByTestId("tip");
@@ -78,7 +79,7 @@ async function hoverShows(a: FrameLocator, control: Locator, text: string): Prom
 }
 
 test.describe("the Planner's header", () => {
-  test("the panel's first level is the views, +, Open in tab and ⋯ — on every view; Open in tab opens the Planner tab", async ({ page }) => {
+  test("the panel's first level is the views, +, Open Planner in tab and ⋯ — on every view; Open Planner in tab opens the Planner tab", async ({ page }) => {
     const a = await openPlanner(page, "panel");
     const firstLevel = () => a.locator(".planner__header button:visible").evaluateAll((els) => els.map((el) => el.getAttribute("data-testid")));
     const level = ["view-today", "view-project", "view-recurring", "view-all", "planner-add", "planner-open-tab", "planner-menu-button"];
@@ -131,14 +132,67 @@ test.describe("the Planner's header", () => {
   }
 });
 
+/** The Board's "Needs you" panel in `project`, settled. */
+async function openNeedsYou(page: Page, project: string, panelWidth?: number): Promise<FrameLocator> {
+  const params = new URLSearchParams({ app: BOARD_URL, surface: "panel", icon: "board", project });
+  if (panelWidth !== undefined) params.set("panelWidth", String(panelWidth));
+  await page.goto(`http://localhost:${HARNESS_PORT}/index.html?${params.toString()}`);
+  const a = app(page);
+  await expect(a.getByTestId("view-needs-you-panel")).toHaveAttribute("aria-busy", "false");
+  return a;
+}
+
+/** A control's size, its top and its gap to the frame's right edge, its header's height and its glyph's drawing. */
+const placeOf = (control: Locator) =>
+  control.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const head = el.closest("header")?.getBoundingClientRect();
+    return { y: r.y, width: r.width, height: r.height, right: window.innerWidth - r.right, header: head?.height, glyph: el.innerHTML };
+  });
+
+test.describe("the panels' Open <app> in tab (T-030)", () => {
+  for (const width of [160, 240]) {
+    test(`a ${String(width)}px panel: the Board's "Open Board in tab" is the Planner's "Open Planner in tab" — same glyph, size and height in a header as tall, at its right edge`, async ({ page }) => {
+      const p = await openPlanner(page, "panel", width);
+      const planner = p.getByTestId("planner-open-tab");
+      await expect(planner).toHaveAccessibleName("Open Planner in tab");
+      await hoverShows(p, planner, "Open Planner in tab");
+      await shot(page, `t030-fake-planner-open-tab-${String(width)}`);
+      // The Planner's header ends with ⋯; the Board's has nothing after the button, so it takes ⋯'s
+      // place at the right edge.
+      const { right: _right, ...plannerLook } = await placeOf(planner);
+      const { right: plannerEdge } = await placeOf(p.getByTestId("planner-menu-button"));
+
+      for (const project of ["alpha", "workspace"]) {
+        const b = await openNeedsYou(page, project, width);
+        const open = b.getByTestId("board-open-tab");
+        await expect(open).toHaveAccessibleName("Open Board in tab");
+        const { right, ...look } = await placeOf(open);
+        expect(look).toEqual(plannerLook);
+        expect(right).toBe(plannerEdge);
+        await hoverShows(b, open, "Open Board in tab");
+        await shot(page, `t030-fake-board-open-tab-${project}-${String(width)}`);
+      }
+    });
+  }
+
+  test("Open Board in tab opens the Board tab, inside a project and at Workspace (its project chooser)", async ({ page }) => {
+    for (const project of ["alpha", "workspace"]) {
+      const b = await openNeedsYou(page, project);
+      await b.getByTestId("board-open-tab").click();
+      await expect.poll(() => page.evaluate(() => window.fakeHost.openedTabs.at(-1))).toMatchObject({ kind: "app", route: "board" });
+    }
+  });
+});
+
 test.describe("tooltips", () => {
   for (const width of [160, 240]) {
-    test(`a ${String(width)}px panel: +, Open in tab, ⋯, a row's pin and a row's action each show their name on hover, inside the frame`, async ({ page }) => {
+    test(`a ${String(width)}px panel: +, Open Planner in tab, ⋯, a row's pin and a row's action each show their name on hover, inside the frame`, async ({ page }) => {
       const a = await openPlanner(page, "panel", width);
       await expect(tip(a)).toHaveCount(0);
       await hoverShows(a, a.getByTestId("planner-add"), "New task (⌘⇧A)");
       await shot(page, `t002-fake-tip-add-${String(width)}`);
-      await hoverShows(a, a.getByTestId("planner-open-tab"), "Open in tab");
+      await hoverShows(a, a.getByTestId("planner-open-tab"), "Open Planner in tab");
       await shot(page, `t002-fake-tip-open-tab-${String(width)}`);
       await hoverShows(a, a.getByTestId("planner-menu-button"), "More");
       await shot(page, `t002-fake-tip-more-${String(width)}`);
@@ -165,7 +219,7 @@ test.describe("tooltips", () => {
 
     await hoverShows(a, add, "New task (⌘⇧A)");
     await a.getByTestId("planner-open-tab").hover();
-    await expect(tip(a)).toHaveText("Open in tab", { timeout: 100 });
+    await expect(tip(a)).toHaveText("Open Planner in tab", { timeout: 100 });
 
     await pointerAway(page);
     await expect(tip(a)).toHaveCount(0);
@@ -201,7 +255,7 @@ test.describe("tooltips", () => {
     await expect(tip(a)).toHaveText("New task (⌘⇧A)", { timeout: 100 });
     await tipInsideFrame(a, a.getByTestId("planner-add"));
     await page.keyboard.press("Tab");
-    await expect(tip(a)).toHaveText("Open in tab", { timeout: 100 });
+    await expect(tip(a)).toHaveText("Open Planner in tab", { timeout: 100 });
     await page.keyboard.press("Tab");
     await expect(tip(a)).toHaveText("More", { timeout: 100 });
     await shot(page, "t002-fake-tip-focus");
@@ -212,7 +266,7 @@ test.describe("tooltips", () => {
 
   test("a tip that says more than the control's name describes it while it shows; one that repeats the name does not", async ({ page }) => {
     const a = await openPlanner(page, "panel");
-    await hoverShows(a, a.getByTestId("planner-open-tab"), "Open in tab");
+    await hoverShows(a, a.getByTestId("planner-open-tab"), "Open Planner in tab");
     await expect(a.getByTestId("planner-open-tab")).not.toHaveAttribute("aria-describedby");
     await a.getByTestId("view-all").click();
     const note = row(a, "Quiz timer idea");

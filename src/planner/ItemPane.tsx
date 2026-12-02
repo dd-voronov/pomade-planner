@@ -4,6 +4,7 @@ import type { HostClient } from "pomade-kit/sdk";
 import type { LocalDate, Time } from "pomade-kit/schedule";
 
 import { CloseGlyph } from "../core/glyphs";
+import { OpenInTabGlyph } from "../core/OpenInTab";
 import type { Clock } from "./clock";
 import { ItemFields, KIND_META } from "./ItemFields";
 import { checkDraft, type ItemDraft } from "./model/item-draft";
@@ -11,7 +12,6 @@ import { bodyWith, detailsChanged, isDirty, isEmptyEdit, itemEdit, itemFile, log
 import type { PlannerType, Task } from "./model/items";
 import { displayTitle, longDate, shortDate } from "./model/labels";
 import { recurringState, type LogWord } from "./model/recurring";
-import { OpenInTabGlyph } from "./OpenInTabGlyph";
 import { PinGlyph } from "./TaskRow";
 import { useItemFile, type ItemVersion, type WriteOutcome } from "./useItemFile";
 import { archiveItem, completeRecurring, resolveThought, restoreItem, saveBody, saveItemEdit, tickTask } from "./write";

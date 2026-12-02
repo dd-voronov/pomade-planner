@@ -1,7 +1,7 @@
 // T-002 in a real Pomade ($POMADE_DIR, e2e/fixtures/pomade.ts) with the app installed into the
 // fixture's user data: the tooltips of the app's own controls show inside Pomade's app frames —
 // the side panel at Pomade's default and minimum widths, a tab, the Board — whole inside the
-// frame's edges; the panel's Open in tab opens the Planner tab, whose Settings is Pomade's gear.
+// frame's edges; the panel's Open Planner in tab opens the Planner tab, whose Settings is Pomade's gear.
 
 import { execFileSync } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -10,12 +10,11 @@ import { join, resolve } from "node:path";
 import { expect, test, type ElectronApplication, type FrameLocator, type Locator, type Page } from "@playwright/test";
 
 import { row, settled } from "./fixtures/planner";
-import { APP_VERSION, POMADE_BIN, createPomadeFixture, launchPomade, panelShown, pomadeEnv, type PomadeFixture } from "./fixtures/pomade";
+import { APP_VERSION, POMADE_BIN, createPomadeFixture, launchPomade, openBoardTab, panelShown, pomadeEnv, type PomadeFixture } from "./fixtures/pomade";
 import { shot } from "./fixtures/screens";
 
 const INSTALL_SCRIPT = resolve(import.meta.dirname, "../scripts/install-app.mjs");
 const ICON = "strip-app-pomade-planner-planner";
-const BOARD_ICON = "strip-app-pomade-board-board";
 const PANEL = '[data-testid="panel-frame-app-pomade-planner-planner"]';
 const TAB = '[data-testid="app-frame-pomade-planner"]:visible';
 const BOARD_TAB = '[data-testid="app-frame-pomade-board"]:visible';
@@ -77,12 +76,12 @@ test.describe("tooltips and the Planner's header in a real Pomade", () => {
     await fixture.cleanup();
   });
 
-  test("the panel: +, Open in tab, ⋯, a row's pin and a row's action show their tips inside the panel frame", async () => {
+  test("the panel: +, Open Planner in tab, ⋯, a row's pin and a row's action show their tips inside the panel frame", async () => {
     const p = await openPanel();
     expect(await p.locator(".planner__actions button").evaluateAll((els) => els.map((el) => el.getAttribute("data-testid")))).toEqual(["planner-add", "planner-open-tab", "planner-menu-button"]);
     await hoverShows(p, PANEL, p.getByTestId("planner-add"), "New task (⌘⇧A)");
     await shot(page, "t002-pomade-tip-add");
-    await hoverShows(p, PANEL, p.getByTestId("planner-open-tab"), "Open in tab");
+    await hoverShows(p, PANEL, p.getByTestId("planner-open-tab"), "Open Planner in tab");
     await shot(page, "t002-pomade-tip-open-tab");
     await hoverShows(p, PANEL, p.getByTestId("planner-menu-button"), "More");
     await shot(page, "t002-pomade-tip-more");
@@ -107,11 +106,11 @@ test.describe("tooltips and the Planner's header in a real Pomade", () => {
     await expect(p.getByTestId("planner-add")).toBeFocused();
     await expect(p.getByTestId("tip")).toHaveText("New task (⌘⇧A)");
     await page.keyboard.press("Tab");
-    await expect(p.getByTestId("tip")).toHaveText("Open in tab");
+    await expect(p.getByTestId("tip")).toHaveText("Open Planner in tab");
     await shot(page, "t002-pomade-tip-focus");
   });
 
-  test("Open in tab opens the Planner tab; its Settings is the gear Pomade's own Settings row shows, with its tip", async () => {
+  test("Open Planner in tab opens the Planner tab; its Settings is the gear Pomade's own Settings row shows, with its tip", async () => {
     const p = await openPanel();
     await p.getByTestId("planner-open-tab").click();
     const tab = page.frameLocator(TAB);
@@ -130,7 +129,7 @@ test.describe("tooltips and the Planner's header in a real Pomade", () => {
 
   test("the Board tab: ⋯ and a column's + show their tips inside the tab frame", async () => {
     await page.getByTestId(`project-${fixture.projects.alpha as string}`).click();
-    await page.getByTestId(BOARD_ICON).click();
+    await openBoardTab(page);
     const b = page.frameLocator(BOARD_TAB);
     await expect(b.getByTestId("board")).toBeVisible();
     await hoverShows(b, BOARD_TAB, b.getByTestId("board-menu-button"), "Board settings");
