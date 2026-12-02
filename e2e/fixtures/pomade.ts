@@ -179,7 +179,14 @@ export const BOARD_PANEL = "panel-frame-app-pomade-board-board";
 export async function openBoardTab(page: Page): Promise<void> {
   if ((await page.getByTestId(BOARD_ICON).getAttribute("aria-pressed")) !== "true") await page.getByTestId(BOARD_ICON).click();
   await panelShown(page, BOARD_ICON);
-  await page.frameLocator(`[data-testid="${BOARD_PANEL}"]`).getByTestId("board-open-tab").click();
+  const panel = page.frameLocator(`[data-testid="${BOARD_PANEL}"]`);
+  await expect(panel.getByTestId("view-needs-you-panel")).toBeVisible();
+  // Right after launch the panel's first click can land before its host link answers; opening the
+  // app's tab is idempotent, so the click is repeated until the Board tab is in front.
+  await expect(async () => {
+    await panel.getByTestId("board-open-tab").click();
+    await expect(page.getByTestId("tabstrip").getByRole("tab", { name: "Board", selected: true })).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 10_000 });
 }
 
 /**
