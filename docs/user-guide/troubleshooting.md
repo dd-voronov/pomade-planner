@@ -78,7 +78,7 @@ Pomade's file tree, `git mv`). The type is changed in the file's `type:`.
 | "The file is gone — not saved." | deleted or renamed meanwhile | — |
 | "Its frontmatter can't be read — not saved. Open it to fix." | broken YAML | fix it in the editor |
 | "Give it a title." | create form with an empty title | type one |
-| "No project has a backlog yet. …" (Workspace) | no project's backlog folder resolves | open a project, click the Board icon, choose its folder; or set the folder for every project with the **⚙** beside "Choose a project" |
+| "No project has a backlog yet. …" (Workspace) | no project's backlog folder resolves | open a project, click the Board icon, then **Open Board in tab** and choose its folder; or set the folder for every project with the **⚙** beside "Choose a project" |
 | Needs you: "No backlog found … Choose one on its Board." | the project has no backlog folder | choose it on the Board tab |
 
 ## Both

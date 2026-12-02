@@ -8,15 +8,20 @@ kind: reference
 # "Needs you" — what waits on the user, in the side panel
 
 **Module:** `board` · **UI:** the side panel of the Board strip icon · **Code:**
-`src/board/NeedsYouPanel.tsx`, `src/board/NeedsYouWorkspace.tsx`, `src/board/NeedsYouGroups.tsx`,
+`src/board/NeedsYouPanel.tsx`, `src/core/OpenInTab.tsx`, `src/board/NeedsYouWorkspace.tsx`, `src/board/NeedsYouGroups.tsx`,
 `src/board/model/needs-you.ts`, `src/core/app-state.ts`, `src/board/useBoardData.ts` · **e2e:** `board-manage-fake.spec.ts`,
 `board-needs-you-fake.spec.ts`, `board-signals-fake.spec.ts`, `pomade-board-manage.spec.ts`, `pomade-board-needs-you.spec.ts`,
 `pomade-project-removed.spec.ts` · **Unit:** `src/board/model/needs-you.test.ts` · **Contract:**
-`../Pomade/docs/HOST-API.md` §1 `strip` (`action: "both"`, `panelRoute`)
+`../Pomade/docs/HOST-API.md` §1 `strip` (`action: "panel"`, `route: "needs-you"`)
 
 ## What it does
 
-The Board icon opens the board in a tab **and** fills the side panel with "Needs you": the tickets
+The Board icon fills the side panel with "Needs you" and opens no tab (`strip` action `panel`).
+The panel's header (`ny-header`, the Planner panel's metrics) holds the title and **Open Board in
+tab** (`OpenAppInTabButton`, `data-testid` `board-open-tab`, tip and accessible name "Open Board in tab"),
+which opens or focuses the Board tab (`tabs.openApp` at `ROUTES.board`) on the active project — at
+Workspace on the project chooser ([[backlog-location]] "At Workspace: the project chooser"). The
+header stays while the content under it scrolls. Under it: the tickets
 waiting on the user's review, the signals the orchestrating session handed back with a question,
 and the signals not yet looked at — for the active project, or across the workspace at Workspace. It is live, so it doubles as an inbox.
 

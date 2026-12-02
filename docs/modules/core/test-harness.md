@@ -51,7 +51,7 @@ changes. Pure logic sits next to its code (`src/*/model/*.test.ts`); the apps' H
 An overlay — `surface=overlay`, or one the app opens itself with `overlay.open` — is mounted as
 Pomade shows it: an `iframe[data-surface="overlay"]` over a scrim, 420 wide and as high as the app
 asks; Escape, `overlay.close` or a click on the scrim removes it and gives focus back. The nav bar
-holds presets for every surface. `window.fakeHost` and `window.mounted` are there for specs and the
+holds presets for every surface; the Board's tab presets open at `route=board`, since its strip icon opens only the panel. `window.fakeHost` and `window.mounted` are there for specs and the
 console; `window.hostCalls` lists every Host API call any of the app's frames made, as `{ method, params }`
 in order (to count writes and see which were made); `window.scopeFolders(projectId)` reads the
 app's scope folders of a project (the fake host keeps them private); and

@@ -51,10 +51,10 @@ boundary; unfinished planned items roll over.
 
 ## Where it shows: panel and tab
 
-| | Panel (Planner icon) | Tab (**Open in tab**, or the new-tab menu) |
+| | Panel (Planner icon) | Tab (**Open Planner in tab**, or the new-tab menu) |
 |---|---|---|
 | Views | Today · Project · Recurring · All | the same, with more room |
-| Header | the views, **+** ("New task (⌘⇧A)"), **Open in tab**, **⋯** | the views, **+**, **Select**, **Settings** (⚙) |
+| Header | the views, **+** ("New task (⌘⇧A)"), **Open Planner in tab**, **⋯** | the views, **+**, **Select**, **Settings** (⚙) |
 | **⋯** menu | **Select items…** / **Stop selecting**, **Settings…** (opens the tab on its settings page) | — |
 | **+** and **Add task** | open quick add as a floating form beside the panel | open the form in place, at the list's foot |
 | Click a row | opens the Planner tab with the item's compact view | opens the compact view beside the list |

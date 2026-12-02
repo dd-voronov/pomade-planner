@@ -11,7 +11,7 @@ kind: reference
 Planner tab's settings page (route `settings`) · **Code:** `src/planner/Planner.tsx`
 (`chooseTasksRoot`, onboarding), `src/planner/SettingsPage.tsx`, `src/planner/PlannerTab.tsx`,
 `src/planner/model/settings.ts`, `src/planner/write.ts` (`saveSettings`, `readTemplate`),
-`src/core/SettingsShell.tsx`, `src/core/settings.css` · **e2e:**
+`src/planner/app.ts`, `src/core/SettingsShell.tsx`, `src/core/settings.css` · **e2e:**
 `planner-fake.spec.ts`, `planner-notes-fake.spec.ts`, `pomade-planner.spec.ts`,
 `pomade-planner-template.spec.ts` · **Unit:** `src/planner/model/settings.test.ts` · **Contract:**
 `../Pomade/docs/HOST-API.md` §4 `files.pickFolder`, `files.pickFile`
@@ -49,3 +49,6 @@ reaches it again. The page's shell and rows are the ones the Board's settings pa
   page says why ([[daily-notes]] "Template").
 - Each change saves at once and says so ("Daily note template saved."); a settings write changes only
   the keys it names ([[settings-and-state]] "Synced settings file").
+- **Foot:** the app's name and version (`<name> <version>`) as the page's last line
+  (`data-testid="version"`), read from the manifest the app ships (`src/planner/app.ts`: `APP_NAME`,
+  `APP_VERSION`) and drawn by `SettingsShell`; Tickets: T-029.

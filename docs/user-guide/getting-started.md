@@ -55,8 +55,8 @@ workspace. Change it later in the Planner's [settings](settings.md#planner); no 
 
 ## First run — Board
 
-Open a project and click the Board icon: a Board tab opens on the project's backlog, and the side
-panel shows "Needs you". The Board looks in `private/roadmap/` under the project's root. When that
+Open a project and click the Board icon: the side panel shows "Needs you". Its header's **Open Board
+in tab** opens a Board tab on the project's backlog. The Board looks in `private/roadmap/` under the project's root. When that
 folder isn't there it says **"No backlog found"** with **Choose backlog folder** — pick the folder
 inside the project that holds the tickets. The choice is kept per project, relative to its root.
 

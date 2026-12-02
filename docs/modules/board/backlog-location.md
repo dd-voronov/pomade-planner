@@ -61,7 +61,8 @@ settings page in the tab (`BoardSettingsPage`); **← Board** goes back to the b
 The page is the workspace's: it shows the same content whichever project is active, and stays up
 while the active project changes. It is built from the same shell, rows and styles as the
 Planner's page (`SettingsShell`, `core/settings.css`; [[settings-and-onboarding]]), with a heading
-over each section.
+over each section. The page ends with the app's name and version (`APP_NAME`, `APP_VERSION` in `src/board/app.ts`, read from
+the shipped manifest; `data-testid` `version`).
 
 **Backlog folder**
 

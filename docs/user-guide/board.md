@@ -10,9 +10,9 @@ kind: reference
 [← User guide](index.md)
 
 The Board is a kanban over a project's backlog folder: each ticket is one Markdown file whose
-frontmatter carries `kind:` and `status:`. The Board icon opens (or focuses) the active project's
-Board tab and fills the side panel with **Needs you**. The board updates within about a second of
-any file change.
+frontmatter carries `kind:` and `status:`. The Board icon fills the side panel with **Needs you**
+and opens no tab; the panel header's **Open Board in tab** opens (or focuses) the active project's
+Board tab. The board updates within about a second of any file change.
 
 A backlog holds four kinds of ticket: a **signal** is something noticed, not yet analysed; a
 **problem** is a pain, an idea or an open question; an **epic** is a piece of the solution that can
@@ -193,7 +193,9 @@ S-016" with the signal's ID and title, filled with the links it already has.
 
 ## Needs you
 
-The Board icon's side panel. Inside a project, three groups: **In review** (tickets of any kind
+The Board icon's side panel. Its header, "Needs you", holds **Open Board in tab**, which opens the
+Board tab on the active project (at Workspace, on the project list); the groups scroll under it.
+Inside a project, three groups: **In review** (tickets of any kind
 with `status: review`), **Signals need you** (signals the session handed back, `status:
 needs-owner`) and **New signals** (`status: new`), each by priority then ID. Signals on hold or
 delegated are not listed. Empty groups are left out; with nothing at all: "Nothing needs you". A ticket you moved to **Reviewed** is not listed. A row shows kind badge, ID, priority and title; click

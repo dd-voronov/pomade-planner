@@ -10,7 +10,7 @@ kind: reference
 **Module:** `planner` · **UI:** the Planner panel (the Planner strip icon) and the Planner tab ·
 **Code:** `src/planner/Planner.tsx`, `src/planner/PlannerPanel.tsx`, `src/planner/PlannerTab.tsx`,
 `src/planner/TaskRow.tsx`, `src/planner/ViewBars.tsx`, `src/planner/DailyCard.tsx`,
-`src/planner/GroupHeading.tsx`, `src/planner/RowMenu.tsx`, `src/planner/model/row-menu.ts`, `src/core/hints.ts`,
+`src/planner/GroupHeading.tsx`, `src/planner/RowMenu.tsx`, `src/planner/model/row-menu.ts`, `src/core/hints.ts`, `src/core/OpenInTab.tsx`,
 `src/planner/model/scope.ts`, `src/planner/model/today.ts`,
 `src/planner/model/labels.ts`, `src/planner/model/pins.ts`, `src/planner/model/folds.ts`,
 `src/planner/model/view-state.ts`, `src/planner/model/body.ts` (excerpt), `src/core/switcher.css`,
@@ -26,14 +26,14 @@ kind: reference
 
 The Planner shows four views of the same files — Today, Project, Recurring, All — for one
 **context**: the active Pomade project, or Workspace. It renders in the **side panel** (compact)
-and, via **Open in tab**, as a tab: the same views with more room, plus the item's compact view
+and, via **Open Planner in tab**, as a tab: the same views with more room, plus the item's compact view
 ([[item-in-place]]), the add form in place ([[quick-add]]), the description excerpts and the
 settings page. Everything a view remembers is machine-local app state, never written into item
 files.
 
 ## Header
 
-- **Panel:** the views, **+** ("New task (⌘⇧A)"), **Open in tab**, **⋯** ("Select items…" —
+- **Panel:** the views, **+** ("New task (⌘⇧A)"), **Open Planner in tab** (`OpenAppInTabButton`, `src/core/OpenInTab.tsx`; the tip and accessible name name the app, so it is not taken for a row's **Open in tab**, which opens an item), **⋯** ("Select items…" —
   "Stop selecting" while on; disabled while the view shows no row — then "Settings…", which opens
   the tab at route `settings`).
 - **Tab:** the views, **+**, the **Select** button (pressed while select mode is on; disabled while

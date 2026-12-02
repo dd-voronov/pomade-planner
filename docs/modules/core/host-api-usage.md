@@ -44,7 +44,7 @@ are met per app.
 | Recurrence engine | `pomade-kit:E-003` |
 | Date phrases | `pomade-kit:E-004` |
 
-The apps require Pomade 0.3.3 or later and are built on `pomade-kit` v0.19.0; the platform with
+The apps require Pomade 0.3.3 or later and are built on `pomade-kit` v0.22.0; the platform with
 `pomade:T-237`–`T-248` and `pomade:E-047`. `panel.show` and the beside-the-panel overlay every time
 need the Pomade after 0.3.3: on 0.3.3 the panel is not brought forward and the call's refusal is
 logged, the add itself unaffected. A manifest naming `project.removed` does not install on a
@@ -84,7 +84,7 @@ Calls that need no capability: `state.*`, `tabs.openApp`, `overlay.open` / `resi
   another frame's change through `state.onChange`.
 - **Tabs.** An app opens its own tab at a route with `tabs.openApp`, never the other app's — the
   Planner panel's rows at an item's route, which an open tab receives as `route.changed`
-  ([[item-in-place]] "From the panel"); the Board's Workspace chooser at `board` in a project.
+  ([[item-in-place]] "From the panel"); the Board's Workspace chooser at `board` in a project; both side panels' **Open <App> in tab** (`OpenAppInTabButton`, `src/core/OpenInTab.tsx`) at the app's tab route (`planner`, `board`).
 - **Edits.** The compact view's edits are `files.setField` / `removeField` / `setBody`; a recurring
   item's rule — a mapping, which `files.setField` does not take — is `files.setKeyLines` with the
   `repeat:` key's own lines (`formatSchedule`). An action's first write to an item or a ticket is

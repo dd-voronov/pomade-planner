@@ -9,7 +9,7 @@ kind: reference
 
 **Module:** `core` · **UI:** every frame of both apps · **Code:** `apps/planner/`, `apps/board/`
 (`index.html`, `main.tsx`, `public/manifest.json`, the icon), `src/core/mount.tsx`,
-`src/core/App.tsx`, `src/core/connection.ts`, `src/core/views.ts`, `src/core/EmptyState.tsx`,
+`src/core/App.tsx`, `src/core/OpenInTab.tsx`, `src/core/connection.ts`, `src/core/views.ts`, `src/core/EmptyState.tsx`,
 `vite.config.ts`, `vite.cli.config.ts`, `scripts/build.mjs`, `scripts/dev.mjs`,
 `scripts/install-app.mjs`, `scripts/pomade-dir.mjs` · **e2e:** `fake-host.spec.ts`,
 `pomade-smoke.spec.ts`, `pomade-two-apps.spec.ts`, `pomade-planner-show-added.spec.ts` · **Unit:** `test/manifest.test.ts`,
@@ -50,8 +50,7 @@ Neither app calls the other, reads the other's settings or state, or needs it in
 ## Manifests
 
 `apps/<app>/public/manifest.json`, copied into the build as it is. The rows of [[ARCHITECTURE]] "Shape" come
-from here: id and name, the strip icon (Planner: `action: "panel"`; Board: `action: "both"`,
-`route: "board"`, `panelRoute: "needs-you"`), the Planner's `startOnLaunch`, its ⌘⇧A shortcut
+from here: id and name, the strip icon (both `action: "panel"`; Planner `route: "planner"`, Board `route: "needs-you"`; the Board tab has no strip icon of its own and opens from the panel's **Open Board in tab**, [[needs-you]]), the Planner's `startOnLaunch`, its ⌘⇧A shortcut
 (`action: "overlay"`, `route: "quick-add"`) and its `commands` entry, the capabilities, the
 subscribed events and the Planner's published event `item.added` ([[host-api-usage]] "Capabilities
 and events per app"). `test/manifest.test.ts` checks each manifest with the kit's `parseManifest`

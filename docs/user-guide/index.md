@@ -20,8 +20,8 @@ Two Pomade apps, each installed and removed on its own; neither needs the other.
   Markdown file, in three areas — Signals, Problems, Solutions. Dragging a card changes its
   `status:`; **+** on a column (on Signals, **+ New signal**) creates a ticket with the next free
   ID; dropping a signal on Triaged opens the Triage dialog for its links; right-click sets priority
-  and parent. The Board icon also opens "Needs you": tickets in review, signals that need you and
-  new signals.
+  and parent. The Board icon opens the side panel "Needs you": tickets in review, signals that need you and
+  new signals; its **Open Board in tab** button opens the board.
 
 Both apps treat the file on disk as the truth: edits made anywhere (Pomade's editor, Obsidian, git,
 an agent) show within about a second, and the apps write only the frontmatter keys they change.
