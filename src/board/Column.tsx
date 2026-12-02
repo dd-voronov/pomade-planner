@@ -9,7 +9,7 @@ interface ColumnProps {
   /** A card is being dragged that this column can't take: the column is dimmed. */
   refused: boolean;
   onExpand: () => void;
-  onCollapse: (() => void) | null;
+  onCollapse: () => void;
   /** The header's **+**: opens the create form under it. `null`: the column has no **+** (its area creates from the board's header). */
   onCreate: ((button: HTMLButtonElement) => void) | null;
   /** "New task", "New epic or task". */
@@ -33,7 +33,7 @@ function CollapseGlyph() {
   );
 }
 
-/** One status column; a drop target. Collapsed, it is a narrow strip with its label and count that expands on click. */
+/** One status column; a drop target. Open, its header's ‹ collapses it; collapsed, it is a narrow strip with its label and count that expands on click. */
 export function Column({ column, collapsed, refused, onExpand, onCollapse, onCreate, createLabel, children }: ColumnProps) {
   const { def, cards } = column;
   const { setNodeRef, isOver } = useDroppable({ id: `column:${def.status}`, data: { column: def } });
@@ -83,11 +83,9 @@ export function Column({ column, collapsed, refused, onExpand, onCollapse, onCre
             <PlusGlyph />
           </button>
         ) : null}
-        {onCollapse ? (
-          <button type="button" className="icon-btn column__collapse" onClick={onCollapse} data-testid="column-collapse" aria-expanded="true" aria-label={`Collapse ${def.label}`} data-tip={`Collapse ${def.label}`}>
-            <CollapseGlyph />
-          </button>
-        ) : null}
+        <button type="button" className="icon-btn column__collapse" onClick={onCollapse} data-testid="column-collapse" aria-expanded="true" aria-label={`Collapse ${def.label}`} data-tip={`Collapse ${def.label}`}>
+          <CollapseGlyph />
+        </button>
       </header>
       <div className="column__cards" data-testid="column-cards">
         {children}

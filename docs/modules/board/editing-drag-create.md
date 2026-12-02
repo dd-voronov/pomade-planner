@@ -13,7 +13,7 @@ the create form (a column's **+**, the header's **+ New signal**); the settings 
 `src/board/CreateForm.tsx`, `src/board/ParentList.tsx`, `src/board/PickList.tsx`, `src/board/PrioritySelect.tsx`,
 `src/board/write.ts`, `src/core/text.ts`, `src/board/model/drop.ts`, `src/board/model/signal-links.ts`, `src/board/model/create.ts`,
 `src/board/model/parents.ts`, `src/board/BoardMenu.tsx`, `src/board/BoardSettingsPage.tsx`, `src/core/settings-file.ts`, `src/core/Popover.tsx` · **e2e:** `board-fake.spec.ts`,
-`board-manage-fake.spec.ts`, `board-settings-fake.spec.ts`, `board-signals-fake.spec.ts`, `board-triage-fake.spec.ts`, `pomade-board.spec.ts`, `pomade-board-manage.spec.ts` · **Unit:**
+`board-collapse-fake.spec.ts`, `board-manage-fake.spec.ts`, `board-settings-fake.spec.ts`, `board-signals-fake.spec.ts`, `board-triage-fake.spec.ts`, `pomade-board.spec.ts`, `pomade-board-manage.spec.ts` · **Unit:**
 `src/board/model/drop.test.ts`, `src/board/model/signal-links.test.ts`, `src/board/model/create.test.ts`, `src/board/model/parents.test.ts`,
 `src/board/write.test.ts`, `src/core/text.test.ts` · **Contract:** `../Pomade/docs/HOST-API.md` §4 `files.setField` /
 `setKeyLines` / `removeField` / `move` / `create` ("Conditional writes")

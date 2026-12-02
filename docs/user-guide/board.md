@@ -61,9 +61,11 @@ The switcher at the top picks an area; areas never mix. Each tab shows the area'
 | **Problems** | problem | Backlog · Grooming · Planned · Delivering · Review · Reviewed · Done | Dropped · Parked |
 | **Solutions** | epic, task | Backlog · Planned · In progress · Review · Reviewed · Done | Dropped · Parked |
 
-- **Done** starts collapsed; Dropped, Parked, On hold and Dismissed are narrow collapsed columns at the right.
-  A collapsed column shows its label and count — click it to expand; an expanded one collapses again
-  from the ‹ in its header.
+- Any column collapses from the ‹ in its header, to keep the board narrow: it becomes a narrow strip
+  with its label and count, in the same place among the others — click it to expand. You can still
+  drop a card on a collapsed column. **Done** starts collapsed; Dropped, Parked, On hold and
+  Dismissed start collapsed at the right. The board remembers, per project and area, which columns
+  you collapsed or expanded.
 - A kind can only be dropped where the convention allows it: on Solutions, **Backlog** takes tasks
   only and **Parked** epics only; **Review** and **Reviewed** take both.
 - **Signals:** a signal is raised in **New**. **On hold** — its triage waits on something outside;

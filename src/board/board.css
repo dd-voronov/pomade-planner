@@ -204,13 +204,25 @@
   font-variant-numeric: tabular-nums;
 }
 
-.column__add {
-  margin-left: auto;
+/* The header's buttons (+, ‹) sit at its right edge. */
+.column__header > .column__count {
+  margin-right: auto;
 }
 
 .column__add,
 .column__collapse {
   color: var(--text-faint);
+}
+
+/* The ‹ is a disclosure button: open, it looks like the + beside it, not like a menu button whose menu is open. */
+.column__collapse[aria-expanded="true"] {
+  background: transparent;
+  color: var(--text-faint);
+}
+
+.column__collapse[aria-expanded="true"]:hover {
+  background: var(--hover-bg);
+  color: var(--text);
 }
 
 .column__cards {

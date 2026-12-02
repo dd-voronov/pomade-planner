@@ -11,8 +11,8 @@ export interface ColumnDef {
   /** The kinds the convention lets sit in this column; a drop of any other kind is refused. */
   kinds: readonly Kind[];
   /**
-   * `main`: a normal column, open unless `startsCollapsed`. `side`: a narrow collapsed column at the
-   * right edge (dropped, parked).
+   * `main`: a column in the area's order, open unless `startsCollapsed`. `side`: after every `main`
+   * one, collapsed until opened (dropped, parked). Any column collapses and expands either way.
    */
   placement: "main" | "side";
   startsCollapsed: boolean;

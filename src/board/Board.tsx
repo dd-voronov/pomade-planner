@@ -275,7 +275,6 @@ export function Board(props: BoardProps) {
   const side = board.columns.filter((c) => c.def.placement === "side");
   const renderColumn = (column: (typeof board.columns)[number]) => {
     const collapsed = isCollapsed(view, area.id, column.def);
-    const collapsible = column.def.startsCollapsed;
     return (
       <Column
         key={column.def.status}
@@ -283,7 +282,7 @@ export function Board(props: BoardProps) {
         collapsed={collapsed}
         refused={dragging !== null && refuses(column.def, dragging)}
         onExpand={() => setView(setCollapsed(view, area.id, column.def, false))}
-        onCollapse={collapsible ? () => setView(setCollapsed(view, area.id, column.def, true)) : null}
+        onCollapse={() => setView(setCollapsed(view, area.id, column.def, true))}
         createLabel={createLabel(creatableKinds(area, column.def))}
         onCreate={
           area.create === "column"

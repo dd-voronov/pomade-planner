@@ -174,7 +174,7 @@ Also the **+ Add from…** mix-in picker.
 | right-click, the context-menu key, or Shift+F10 | opens the card popover (priority; a parent, or a signal's links read-only) |
 | rest the pointer 1 s on a card, or focus it | its slow tip: click, drag, keyboard drag and the popover's keys; none while a card is lifted |
 | click a collapsed column | expands it |
-| ‹ in a column's header | collapses it (Done, Dropped, Parked, Dismissed) |
+| ‹ in a column's header | collapses it |
 | **+** in a column's header | opens the create form |
 
 ## Board — popover, create form, triage

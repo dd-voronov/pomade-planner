@@ -11,7 +11,7 @@ kind: reference
 Unreadable strip · **Code:** `src/board/Board.tsx`, `src/board/Column.tsx`, `src/board/Card.tsx`, `src/board/LinkChips.tsx`, `src/core/hints.ts`, `src/board/Reporter.tsx`,
 `src/board/UnreadableStrip.tsx`, `src/board/model/ticket.ts`, `src/board/model/areas.ts`,
 `src/board/model/signal-links.ts`, `src/board/model/order.ts`, `src/board/model/view-state.ts`, `src/board/board.css` · **e2e:**
-`board-fake.spec.ts`, `board-manage-fake.spec.ts`, `board-signals-fake.spec.ts`, `board-triage-fake.spec.ts`, `pomade-board.spec.ts` · **Unit:**
+`board-fake.spec.ts`, `board-collapse-fake.spec.ts`, `board-manage-fake.spec.ts`, `board-signals-fake.spec.ts`, `board-triage-fake.spec.ts`, `pomade-board.spec.ts` · **Unit:**
 `src/board/model/ticket.test.ts`, `src/board/model/areas.test.ts`, `src/board/model/signal-links.test.ts`, `src/board/model/order.test.ts`,
 `src/board/model/view-state.test.ts`
 
@@ -120,10 +120,12 @@ renders whatever mapping it is given, and the Board tab gives it this one. No se
 
 - The switcher at the top of the Board tab picks the area, with each area's count. A board opens on
   **Problems** until another area is picked (`defaultAreaId`).
-- `done` is collapsed by default; *dropped*, *parked*, *on-hold* and *dismissed* are narrow collapsed columns
+- Every column of every area collapses from the ‹ at the right edge of its header (beside the **+**
+  where the area has one) and expands on a click. A collapsed column is a 40px strip with its label
+  and count, in its own place in the column order, and takes drops — and refuses them — as an open
+  one does. `done` starts collapsed; *dropped*, *parked*, *on-hold* and *dismissed* start collapsed
   after the others (`placement: "side"`). Every column, collapsed or not, sits the same 8px from the
-  next. A collapsed column shows its label and count and expands on click; an expanded one collapses
-  again from its header. The open area and the columns toggled from their default are per-project
+  next. The open area and the columns toggled from their default are per-project
   view state ([[settings-and-state]]).
 - A column appears only where the convention lets a kind be in it: `backlog` on Solutions holds
   standalone tasks; `parked` holds epics; `review` and `reviewed` hold epics and tasks — a task runs
