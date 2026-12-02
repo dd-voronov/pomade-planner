@@ -19,6 +19,8 @@ Each app keeps its own data and reads no other's. Three places:
 
 Item and ticket files never hold view state.
 
+Each app's settings page ends with a small line naming the installed version, "Planner 0.4.0" or "Board 0.4.0" — check it after an update to see the new build arrived.
+
 ## Planner
 
 **Settings page:** the Planner tab's **⚙ Settings**, or the panel's **⋯ → Settings…** (opens the

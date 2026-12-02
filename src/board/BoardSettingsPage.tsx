@@ -6,6 +6,7 @@ import { CloseGlyph } from "../core/glyphs";
 import { errorText } from "../core/host";
 import type { Rect } from "../core/place";
 import { SettingsShell } from "../core/SettingsShell";
+import { APP_NAME, APP_VERSION } from "./app";
 import { ProjectPicker } from "./ProjectPicker";
 import { folderLabel, groupLabel, splitByFolder } from "./model/project-folders";
 import {
@@ -123,7 +124,7 @@ function Loaded({ host, synced, reload, onBack }: BoardSettingsPageProps & { syn
   };
 
   return (
-    <SettingsShell testId="board-settings-page" back="← Board" onBack={onBack}>
+    <SettingsShell testId="board-settings-page" back="← Board" onBack={onBack} app={{ name: APP_NAME, version: APP_VERSION }}>
       {synced.problem !== null ? (
         <p className="settings__problem" role="status" data-testid="settings-problem">
           {synced.problem} — using the defaults.

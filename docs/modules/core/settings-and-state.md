@@ -70,7 +70,7 @@ the app's other frames re-read at once even where the folder is not there yet.
 
 Both apps' settings pages share one shell and one set of styles (`SettingsShell`,
 `core/settings.css`): the header with the way back, sections, and rows of a name and its help
-beside the control.
+beside the control, and the app's name and version as the last line (read from the manifest the app ships: `src/planner/app.ts`, `src/board/app.ts`).
 
 ## Machine-local state
 

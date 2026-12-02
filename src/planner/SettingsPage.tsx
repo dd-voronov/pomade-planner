@@ -4,6 +4,7 @@ import { parseTime } from "pomade-kit/schedule";
 
 import { errorText } from "../core/host";
 import { SettingsShell } from "../core/SettingsShell";
+import { APP_NAME, APP_VERSION } from "./app";
 import { dailyNoteText } from "./model/daily";
 import { formatBoundary, normalizeTemplatePath, PLANNER_KEYS, SYNCED_SETTINGS_PATH, type ParsedPlannerSettings } from "./model/settings";
 import { chooseTasksRoot } from "./Planner";
@@ -166,7 +167,7 @@ export function SettingsPage({ host, settings, reload, onBack }: SettingsPagePro
   const keepFocus = (e: MouseEvent) => e.preventDefault();
 
   return (
-    <SettingsShell testId="planner-settings-page" back="← Planner" onBack={onBack}>
+    <SettingsShell testId="planner-settings-page" back="← Planner" onBack={onBack} app={{ name: APP_NAME, version: APP_VERSION }}>
       {settings.problem !== null ? (
         <p className="settings__problem" role="status" data-testid="settings-problem">
           {settings.problem} — using the defaults.

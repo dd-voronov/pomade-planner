@@ -4,6 +4,7 @@
 
 import { expect, test, type FrameLocator, type Page } from "@playwright/test";
 
+import manifest from "../apps/board/public/manifest.json" with { type: "json" };
 import { DEFAULT_REPORTER } from "../src/board/model/settings";
 import { BOARD_URL, HARNESS_PORT } from "../playwright.config";
 import { ticketFile } from "../test/fixtures/backlog";
@@ -59,6 +60,7 @@ async function openSettings(page: Page, project: string, options: { theme?: "dar
   await app.getByTestId("board-settings").click();
   await expect(app.getByTestId("board-settings-page")).toBeVisible();
   await expect(app.getByTestId("settings-pattern")).toBeVisible();
+  await expect(app.getByTestId("version")).toHaveText(`${manifest.name} ${manifest.version}`);
   return app;
 }
 

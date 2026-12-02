@@ -5,6 +5,7 @@
 
 import { expect, test, type FrameLocator, type Page } from "@playwright/test";
 
+import manifest from "../apps/planner/public/manifest.json" with { type: "json" };
 import { APP_PORT, HARNESS_PORT } from "../playwright.config";
 import { PLANNER_TASKS } from "../test/fixtures/workspace";
 import { openQuickAdd, quickAdded, row, setClock, settled, ticked, titles } from "./fixtures/planner";
@@ -298,6 +299,7 @@ test.describe("settings and the tasks root", () => {
     await page.evaluate((path) => window.fakeHost.writeFile(path, '{\n  "backlogPathPattern": "plans/",\n  "tasksRoot": "Tasks"\n}\n'), SETTINGS);
     await expect(a.getByTestId("settings-tasks-root")).toHaveText("Tasks/");
     await expect(a.getByTestId("settings-boundary")).toHaveValue("3:00");
+    await expect(a.getByTestId("version")).toHaveText(`${manifest.name} ${manifest.version}`);
     await shot(page, "e003-fake-settings");
     await a.getByTestId("settings-boundary").fill("25:00");
     await a.getByTestId("settings-boundary").press("Enter");

@@ -53,6 +53,14 @@
   font-size: var(--fs-sm);
 }
 
+/* The app's name and version, the page's last line: --space-6 clear of the rows (the column's gap
+   is --space-4, so the margin adds another --space-4). */
+.settings__version {
+  margin: var(--space-4) 0 0;
+  color: var(--text-faint);
+  font-size: var(--fs-xs);
+}
+
 /* A section's heading over its rows: a side-panel header, as the Board's column headers. */
 .settings__section {
   margin: 0;
