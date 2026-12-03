@@ -68,6 +68,8 @@ start key).
 | `CARD_HINT` | Click: open the file · Drag, or Space then ← →: change the status · Right-click or Shift+F10: priority, parent or links | a Board card (slow) |
 | `SELECT_ROW_HINT` | ⇧-click or ⇧Space: select the range from the last one · ↑ ↓: the next row | a row's box in select mode (slow) |
 | `DATE_FIELD_HINT` | A date or a phrase: today, fri, +3d, nov 20 | **Do on** and **Deadline** (add form and compact view, `NotedInput`), **Start** and **End** (`RepeatEditor`) |
+| `CAME_UP_HINT` | The day it came to mind — it stands in Today then. A date or a phrase: today, yesterday, nov 2 2026 | a note's or thought's **Came up** (add form and compact view) |
+| `EXPIRES_HINT` | The last day it matters — it stands in Today then. A date or a phrase: fri, +2w, nov 20 | a note's or thought's **Expires** (add form and compact view) |
 
 `MENU_KEYS` ("Right-click or Shift+F10") is the clause that names what opens a row's menu or a
 card's popover. The picker's back chip says "Back to groups (⌫)" (`ProjectPicker.tsx`), in the add

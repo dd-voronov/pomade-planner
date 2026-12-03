@@ -188,25 +188,29 @@ test.describe("projects", () => {
   });
 });
 
-test("names the day's daily note when its file exists — text and --json; a note or thought is a Today item on its do-on day only, a daily note never", async () => {
+test("names the day's daily note when its file exists — text and --json; a note or thought is a Today item on its came-up and expires days only (a legacy do-on counts for nothing), a daily note never", async () => {
   const ws = await workspace("ws-daily", {
     ...tasks,
     "Apps/pomade-planner/settings.json": '{ "tasksRoot": "Tasks" }',
     "Tasks/Daily/2026-11-17.md": "---\ntype: daily-note\ndate: 2026-11-17\n---\n- [ ] a thing\n",
     "Tasks/2026-11-12-idea.md": "---\ntype: note\ntitle: An idea\nstatus: open\ndeadline: 2026-11-01\ncreated: 2026-11-12\n---\n",
-    "Tasks/2026-11-12-why.md": "---\ntype: thought\ntitle: Why\nstatus: open\ndo-on: 2026-11-17\ncreated: 2026-11-12\n---\n",
+    "Tasks/2026-11-12-why.md": "---\ntype: thought\ntitle: Why\nstatus: open\ncame-up: 2026-11-02\nexpires: 2026-11-17\ncreated: 2026-11-12\n---\n",
+    "Tasks/2026-11-12-gift.md": "---\ntype: note\ntitle: Gift\nstatus: open\ncame-up: 2026-11-18\ncreated: 2026-11-12\n---\n",
+    "Tasks/2026-11-12-legacy.md": "---\ntype: note\ntitle: Legacy\nstatus: open\ndo-on: 2026-11-17\ncreated: 2026-11-12\n---\n",
   });
   const text = run(["today", "--date", "2026-11-17"], { POMADE_WORKSPACE: ws });
   expect(text.status).toBe(0);
   expect(text.stdout.split("\n").slice(0, 2)).toEqual(["Today — Tue, Nov 17, 2026", "  Daily note: Tasks/Daily/2026-11-17.md"]);
   expect(text.stdout).not.toContain("An idea");
-  expect(text.stdout).toContain("\n  (thought) Why — planned today\n");
-  const json = JSON.parse(run(["today", "--json", "--date", "2026-11-17"], { POMADE_WORKSPACE: ws }).stdout) as { "daily-note": string | null; items: { title: string; type: string; reason: string; status: string }[] };
+  expect(text.stdout).toContain("\n  (thought) Why — expires today\n");
+  expect(text.stdout).not.toContain("Legacy");
+  const json = JSON.parse(run(["today", "--json", "--date", "2026-11-17"], { POMADE_WORKSPACE: ws }).stdout) as { "daily-note": string | null; items: { title: string; type: string; reason: string; status: string; "came-up": string | null; expires: string | null }[] };
   expect(json["daily-note"]).toBe("Tasks/Daily/2026-11-17.md");
   expect(json.items.map((i) => i.title)).not.toContain("An idea");
-  expect(json.items.filter((i) => i.type !== "task")).toEqual([expect.objectContaining({ title: "Why", type: "thought", reason: "planned", status: "open" })]);
-  const other = JSON.parse(run(["today", "--json", "--date", "2026-11-18"], { POMADE_WORKSPACE: ws }).stdout) as { "daily-note": string | null; items: { title: string }[] };
+  expect(json.items.filter((i) => i.type !== "task")).toEqual([expect.objectContaining({ title: "Why", type: "thought", reason: "expires", status: "open", "came-up": "2026-11-02", expires: "2026-11-17" })]);
+  const other = JSON.parse(run(["today", "--json", "--date", "2026-11-18"], { POMADE_WORKSPACE: ws }).stdout) as { "daily-note": string | null; items: { title: string; type: string; reason: string }[] };
   expect(other["daily-note"]).toBeNull();
-  expect(other.items.map((i) => i.title)).not.toContain("Why");
+  expect(other.items.filter((i) => i.type !== "task").map((i) => [i.title, i.reason])).toEqual([["Gift", "came-up"]]);
+  expect(run(["today", "--date", "2026-11-18"], { POMADE_WORKSPACE: ws }).stdout).toContain("\n  (note) Gift — came up today\n");
   expect(run(["today", "--date", "2026-11-18"], { POMADE_WORKSPACE: ws }).stdout).not.toContain("Daily note");
 });

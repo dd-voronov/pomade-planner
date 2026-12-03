@@ -1,7 +1,7 @@
 // E-006 on the fake host (fake-host/, test/fixtures/workspace.ts `NOTES_FILES`): the day's daily
 // note made from the template and pinned on Today with its progress, made once a day
 // and never back-filled, unpinned for one day; pins per view and context; notes and thoughts in All
-// (in Today only on their do-on day — planner-today-fake.spec.ts) with Resolve, Archive, Show archived and Restore; quick add's five types in the
+// (in Today only on their Came up and Expires days — planner-today-fake.spec.ts) with Resolve, Archive, Show archived and Restore; quick add's five types in the
 // overlay and the panel; a type changed on disk; the full tab's excerpts; the template setting.
 // The clock is the app's `test.clock` hook; the fixture is dated around Tue 2026-11-17.
 
@@ -169,7 +169,7 @@ test.describe("daily notes", () => {
 });
 
 test.describe("notes and thoughts", () => {
-  test("with no do-on, never in Today; in Project under Notes and thoughts; in All with the type filter, each with its glyph and no checkbox", async ({ page }) => {
+  test("with no Came up or Expires, never in Today; in Project under Notes and thoughts; in All with the type filter, each with its glyph and no checkbox", async ({ page }) => {
     const a = await openPanel(page);
     for (const title of ["Quiz timer idea", "Why do I sleep badly on Sundays?", "Does QuizLab need a leaderboard?"]) await expect(row(a, title)).toHaveCount(0);
     await a.getByTestId("view-project").click();
@@ -309,26 +309,30 @@ test.describe("pins", () => {
 test.describe("quick add's five types", () => {
   const OVERLAY: Open = { surface: "overlay", route: "quick-add" };
 
-  test("the overlay: a note and a thought are written with their type's frontmatter — a do-on when one is given, no other date", async ({ page }) => {
-    for (const [type, title, doOn] of [
-      ["note", "Buy a new lamp for the desk", "tomorrow"],
-      ["thought", "Should Nora start piano?", ""],
+  test("the overlay: a note and a thought are written with their type's frontmatter — Came up (today unless changed, a past day too) and an Expires when one is given, no other date", async ({ page }) => {
+    for (const [type, title, cameUp, expires, written] of [
+      ["note", "Buy a new lamp for the desk", "today", "tomorrow", "came-up: 2026-11-17\nexpires: 2026-11-18\n"],
+      ["thought", "Should Nora start piano?", "yesterday", "", "came-up: 2026-11-16\n"],
     ] as const) {
       await page.goto(harness(OVERLAY));
       const a = app(page);
       await expect(a.getByTestId("qa-title")).toBeFocused();
       await page.keyboard.type(title);
       await a.getByTestId(`qa-type-${type}`).check();
-      await expect(a.getByTestId("qa-do-on")).toBeVisible();
+      await expect(a.getByTestId("qa-came-up")).toHaveValue("today");
+      await expect(a.getByTestId("qa-came-up-resolved")).toHaveText("Tue, Nov 17");
+      await expect(a.getByTestId("qa-expires")).toHaveValue("");
+      await expect(a.getByTestId("qa-do-on")).toHaveCount(0);
       await expect(a.getByTestId("qa-deadline")).toHaveCount(0);
       await expect(a.getByTestId("qa-importance")).toHaveCount(0);
-      await a.getByTestId("qa-do-on").fill(doOn);
+      await a.getByTestId("qa-came-up").fill(cameUp);
+      await a.getByTestId("qa-expires").fill(expires);
       await shot(page, `e006-fake-quick-add-${type}-overlay`);
       await a.getByTestId("qa-title").press("Enter");
       const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-$/, "");
       await expect
         .poll(() => fileText(page, `Tasks/2026-11-17-${slug}.md`).catch(() => null))
-        .toBe(`---\ntype: ${type}\ntitle: ${title}\nstatus: open\n${doOn === "" ? "" : "do-on: 2026-11-18\n"}created: 2026-11-17\n---\n`);
+        .toBe(`---\ntype: ${type}\ntitle: ${title}\nstatus: open\n${written}created: 2026-11-17\n---\n`);
     }
   });
 

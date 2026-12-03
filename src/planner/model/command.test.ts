@@ -58,6 +58,8 @@ describe("todayReport", () => {
       project: null,
       status: "open",
       "do-on": null,
+      "came-up": null,
+      expires: null,
       deadline: "2026-11-14",
       importance: 3,
       created: "2026-11-01",
@@ -88,20 +90,20 @@ describe("todayText", () => {
     );
   });
 
-  it("a note and a thought planned for the day: their type in the checkbox's place, planned today; in --json with their type and status", () => {
+  it("a note and a thought that came up or expire on the day: their type in the checkbox's place, the reason in words; in --json with their type, status and dates", () => {
     const rows = todayRows(
       [
         ...tasks,
-        task({ title: "Gift ideas", path: "T/gift.md", type: "note", doOn: D, created: "2026-11-12" }),
-        task({ title: "Why a leaderboard", path: "T/why.md", type: "thought", doOn: D, done: true, doneOn: D }),
-        task({ title: "Later idea", path: "T/later.md", type: "note", doOn: "2026-11-18" }),
+        task({ title: "Gift ideas", path: "T/gift.md", type: "note", cameUp: D, created: "2026-11-12" }),
+        task({ title: "Why a leaderboard", path: "T/why.md", type: "thought", cameUp: "2026-11-02", expires: D, done: true, doneOn: D }),
+        task({ title: "Later idea", path: "T/later.md", type: "note", cameUp: "2026-11-02", expires: "2026-11-18" }),
       ],
       D,
     );
-    expect(todayText(D, rows, []).split("\n").slice(4, 7)).toEqual(["  (note) Gift ideas — planned today", "  [x] Call mum — planned today", "  (thought, resolved) Why a leaderboard — planned today"]);
-    expect(todayReport(D, rows, []).items.filter((i) => i.type !== "task").map((i) => [i.title, i.type, i.reason, i.status, i["do-on"]])).toEqual([
-      ["Gift ideas", "note", "planned", "open", D],
-      ["Why a leaderboard", "thought", "planned", "resolved", D],
+    expect(todayText(D, rows, []).split("\n").slice(4, 7)).toEqual(["  [x] Call mum — planned today", "  (thought, resolved) Why a leaderboard — expires today", "  (note) Gift ideas — came up today"]);
+    expect(todayReport(D, rows, []).items.filter((i) => i.type !== "task").map((i) => [i.title, i.type, i.reason, i.status, i["do-on"], i["came-up"], i.expires])).toEqual([
+      ["Why a leaderboard", "thought", "expires", "resolved", null, "2026-11-02", D],
+      ["Gift ideas", "note", "came-up", "open", null, D, null],
     ]);
   });
 

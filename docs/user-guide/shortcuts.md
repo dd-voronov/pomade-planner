@@ -85,9 +85,10 @@ In the floating quick-add form and in place in the Planner tab.
 
 ### Date and repeat fields
 
-**Do on** and **Deadline** (in the form and in the compact view), and a recurring item's **Start**
-and **End**, take a date or a phrase; their tooltip says "A date or a phrase: today, fri, +3d,
-nov 20". What the text comes to shows on the label's line, or why it isn't a date.
+**Do on** and **Deadline** (in the form and in the compact view), a note's or thought's **Came up**
+and **Expires**, and a recurring item's **Start** and **End**, take a date or a phrase; their tooltip
+says "A date or a phrase: today, fri, +3d, nov 20" — Came up's offers a past day ("today,
+yesterday, nov 2 2026"), Expires' "fri, +2w, nov 20", each after a line on what the day means. What the text comes to shows on the label's line, or why it isn't a date.
 
 | Typed | Means |
 |---|---|

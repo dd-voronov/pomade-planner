@@ -38,7 +38,7 @@ interface AddFormProps {
   initialProject: { id: string; name: string } | null;
   /** The type the form starts on. */
   initialKind: ItemKind;
-  /** `do-on` as the form opens: "today" from a Today view, else empty. */
+  /** A task's `do-on` as the form opens: "today" from a Today view, else empty. A note or thought starts with Came up today and no Expires, from every view. */
   initialDoOn: string;
   /** The item was added; `open`: it was asked to be opened (a daily note always is). */
   onAdded: (added: Added, open: boolean) => Promise<void> | void;

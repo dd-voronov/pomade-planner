@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { at, recurring, task } from "./fixtures";
 import type { Task } from "./items";
 import { projectRows } from "./scope";
-import { allTasks, compareDailyNotes, compareTasks, isVisibleOn, nextDayStart, plannerDay, reasonOn, recurringRow, recurringRows, todayRows } from "./today";
+import { allTasks, compareDailyNotes, compareTasks, isVisibleOn, nextDayStart, noteReasonOn, plannerDay, reasonOn, recurringRow, recurringRows, todayRows } from "./today";
 
 const B3 = { hour: 3, minute: 0 };
 const D = "2026-11-17";
@@ -317,7 +317,7 @@ describe("recurring items in Today", () => {
 
 describe("notes, thoughts, daily notes and archived items", () => {
   const D = "2026-11-17";
-  const note = task({ title: "Idea", type: "note", doOn: D, deadline: D });
+  const note = task({ title: "Idea", type: "note", expires: D, deadline: D });
   const thought = task({ title: "Why", type: "thought", deadline: "2026-11-01" });
   const resolved = task({ title: "Solved", type: "thought", done: true, doneOn: D });
   const daily1 = task({ title: "2026-11-16", type: "daily-note", date: "2026-11-16", titled: false });
@@ -326,7 +326,7 @@ describe("notes, thoughts, daily notes and archived items", () => {
   const archivedNote = task({ title: "Old idea", type: "note", archived: true });
   const open = task({ title: "Do it", doOn: D });
 
-  it("in Project's second group while open; in Today a note or thought only on its do-on day — never by a deadline; no daily note, nothing archived", () => {
+  it("in Project's second group while open; in Today a note or thought only on its expires or came-up day — never by a deadline; no daily note, nothing archived", () => {
     const all = [note, thought, resolved, daily2, archivedTask, open];
     expect(todayRows(all, D).map((r) => r.task.title)).toEqual(["Idea", "Do it"]);
     expect(projectRows(all, D)).toEqual({ tasks: [open], notes: [thought, note] });
@@ -342,25 +342,43 @@ describe("notes, thoughts, daily notes and archived items", () => {
     expect(allTasks(all, { ...o, showArchived: true }).map((t) => t.title)).toEqual(["Why", "Idea", "Do it", "Old", "Old idea"]);
   });
 
-  it("a note or thought with do-on: planned on that day, among the tasks in list order; never rolled over, never before", () => {
-    const gift = task({ title: "Gift ideas", type: "note", doOn: D, created: "2026-11-12" });
-    const why = task({ title: "Why a leaderboard", type: "thought", doOn: D });
+  it("a note or thought stands in Today on its came-up day and on its expires day, those days only; expires wins when both are the day", () => {
+    const gift = task({ title: "Gift ideas", type: "note", cameUp: D, created: "2026-11-12" });
+    const why = task({ title: "Why a leaderboard", type: "thought", cameUp: "2026-11-10", expires: D });
+    const both = task({ title: "Both today", type: "note", cameUp: D, expires: D });
+    const later = task({ title: "Later", type: "note", cameUp: "2026-11-10", expires: "2026-11-20" });
     const tax = task({ title: "Pay the tax", deadline: "2026-11-14" });
     const ink = task({ title: "Buy ink", doOn: "2026-11-20" });
-    const rows = todayRows([why, ink, gift, tax], D);
+    const rows = todayRows([why, ink, gift, later, both, tax], D);
     expect(rows.map((r) => [r.task.title, r.reason, r.plannedDaysAgo, r.recurring])).toEqual([
       ["Pay the tax", "overdue", 0, null],
-      ["Gift ideas", "planned", 0, null],
-      ["Why a leaderboard", "planned", 0, null],
+      ["Both today", "expires", 0, null],
+      ["Why a leaderboard", "expires", 0, null],
+      ["Gift ideas", "came-up", 0, null],
     ]);
-    expect(todayRows([gift, why], "2026-11-18")).toEqual([]);
-    expect(todayRows([gift, why], "2026-11-16")).toEqual([]);
+    expect(todayRows([gift, why, later], "2026-11-18")).toEqual([]);
+    expect(todayRows([gift, why, later], "2026-11-16")).toEqual([]);
+    expect(todayRows([later], "2026-11-10").map((r) => r.reason)).toEqual(["came-up"]);
+    expect(todayRows([later], "2026-11-20").map((r) => r.reason)).toEqual(["expires"]);
+  });
+
+  it("a task's came-up or expires counts for nothing in Today", () => {
+    expect(noteReasonOn(task({ title: "A task", expires: D, cameUp: D }), D)).toBeNull();
+    expect(todayRows([task({ title: "A task", expires: D, cameUp: D })], D)).toEqual([]);
+  });
+
+  it("order: a note's or thought's expires takes do-on's place", () => {
+    const soon = task({ title: "B soon", type: "note", expires: "2026-11-18" });
+    const late = task({ title: "A late", type: "thought", expires: "2026-11-25" });
+    const none = task({ title: "A none", type: "note", cameUp: "2026-11-01" });
+    const ink = task({ title: "C ink", doOn: "2026-11-20" });
+    expect([none, late, ink, soon].sort(compareTasks).map((t) => t.title)).toEqual(["B soon", "C ink", "A late", "A none"]);
   });
 
   it("a thought resolved on its day stays crossed out until the boundary; resolved another day, or archived, it is out", () => {
-    const solvedToday = task({ title: "Solved", type: "thought", doOn: D, done: true, doneOn: D });
-    const solvedBefore = task({ title: "Solved before", type: "thought", doOn: D, done: true, doneOn: "2026-11-16" });
-    const archived = task({ title: "Filed", type: "note", doOn: D, archived: true });
+    const solvedToday = task({ title: "Solved", type: "thought", expires: D, done: true, doneOn: D });
+    const solvedBefore = task({ title: "Solved before", type: "thought", cameUp: D, done: true, doneOn: "2026-11-16" });
+    const archived = task({ title: "Filed", type: "note", cameUp: D, archived: true });
     const daily = task({ title: "Today's", type: "daily-note", date: D, doOn: D });
     expect(todayRows([solvedToday, solvedBefore, archived, daily], D).map((r) => r.task.title)).toEqual(["Solved"]);
   });

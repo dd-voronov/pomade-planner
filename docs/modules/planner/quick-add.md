@@ -69,8 +69,9 @@ fields' place the frame keeps its height.
 ## Pre-fills
 
 The same on both paths: project = the context's (the active project; none at Workspace), from Today
-too, whatever it shows; `do-on` = today from Today — a note or thought switched to there keeps it, so
-it lands in Today; type = Recurring from the Recurring view, Task elsewhere. The overlay is a
+too, whatever it shows; a task's `do-on` = today from Today; a note's or thought's `came-up` = today
+from every view (so it lands in Today that day), its `expires` empty — Today pre-fills no date on a
+note or thought; type = Recurring from the Recurring view, Task elsewhere. The overlay is a
 fresh frame each time, so the panel puts them in its route: `quick-add?do-on=today`,
 `quick-add?type=recurring`, and the bare `quick-add` — the shortcut's route — for a task with no
 date (`quickAddRoute`, `parseQuickAddRoute`).
@@ -80,7 +81,7 @@ date (`quickAddRoute`, `parseQuickAddRoute`).
 - **Title** (focused). Then, pre-filled and optional: **project** (changed with the two-step picker,
   below); **type** — a switch of all five types after the project (Task · Recurring · Note ·
   Thought · Daily, each a glyph, the chosen one with its name; ← → walk it), so "title, Tab, `qui`"
-  still picks a project; `do-on`; `deadline`, `importance` empty.
+  still picks a project; a task's `do-on`, a note's or thought's `came-up`; the rest empty.
 - The form's head shows the folder the item goes into. A narrow form (a tab in a small window) puts
   one field on a line and the type switch under the project.
 - **Date fields accept phrases** (`pomade-kit` `date-phrases`): `fri`, `tomorrow`, `+3d`, `nov 20`,
@@ -94,9 +95,11 @@ date (`quickAddRoute`, `parseQuickAddRoute`).
   closed with a line break when it has none, so a recurring item's `## Log` follows it; only white
   space is no body, and the file is then frontmatter alone (`detailsBody`). Everything else goes to
   the frontmatter.
-- **Note and thought:** **Do on** alone, in the first of the date fields' places (date phrases, as a
-  task's); the frontmatter is `type`, `title`, `status: open`, the `do-on` when set, `created`. With
-  a `do-on` the item stands in Today on that day ([[days-and-today]] "What Today contains").
+- **Note and thought:** **Came up** and **Expires** in the date fields' places (date phrases, as a
+  task's; Came up takes a past day — `yesterday`, `nov 2 2026`, `2026-11-02`); the frontmatter is
+  `type`, `title`, `status: open`, the `came-up` and `expires` when set, `created`. The item stands
+  in Today on either day ([[days-and-today]] "What Today contains"). A task's fields typed before
+  switching to a note stay in the form and are not written, and the other way round.
 - **Daily:** Enter opens today's daily note in an editor tab, making it from the template first when
   it isn't there ([[daily-notes]]), and closes the form; the title and project fields are off, there
   is no Details, the head shows the note's path.
@@ -155,7 +158,8 @@ Whatever was added, from wherever (the day's note aside, which opens in an edito
 Planner shows it in its list at once (`AddedShown`, `useAddedReveal` in `Planner.tsx`):
 
 - **The view follows the add.** The current view when it lists the item; else Project or
-  Recurring when they do (a note or a task with no date added from Today); else All, its filters
+  Recurring when they do (a task with no date added from Today, a note whose Came up was moved off
+today); else All, its filters
   widened by just the item's project and type when they hide it (`viewListing`, `revealInAll`).
   There the item's group unfolds ([[views]] "Groups"), its row is scrolled to and marked for a
   moment — one mark at a time. A view gone to that still doesn't list it leaves the list as it is.

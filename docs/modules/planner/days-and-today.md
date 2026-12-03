@@ -40,12 +40,17 @@ they always agree.
 
 ## Two optional dates
 
-`do-on` = the day I plan to do it ("add to Today" sets it). `deadline` = the day it is due.
+A task's or recurring item's: `do-on` = the day I plan to do it ("add to Today" sets it).
+`deadline` = the day it is due.
+
+A note's or thought's, in `do-on`'s place: `came-up` = the day it came to mind (an add sets it to the
+planner day; a past day is fine). `expires` = its last day of relevance. `created` is neither: the
+system's day the file was written, never edited, the file name's date.
 
 ## What Today contains
 
-Tasks and recurring items, and the notes and thoughts planned for the day — never daily notes, nor
-anything archived (`isScheduled`, `isPlannedNote`). `todayRows(tasks, day)`:
+Tasks and recurring items, and the notes and thoughts that came up or expire on the day — never
+daily notes, nor anything archived (`isScheduled`, `noteReasonOn`). `todayRows(tasks, day)`:
 
 - overdue items (deadline before today);
 - items with deadline today;
@@ -54,12 +59,14 @@ anything archived (`isScheduled`, `isPlannedNote`). `todayRows(tasks, day)`:
 - recurring items that are due, or inside their lead time ("Due in 5 days") ([[recurring]]);
 - missed recurring occurrences don't stack: one item, labelled "Missed 2×" (`do-on` and every
   occurrence after it up to today); a single missed one reads "Overdue" with its date;
-- a note or thought whose `do-on` is today, open (or a thought resolved today) — on that day only:
-  it never rolls over, and a `deadline` set on it by hand counts for nothing.
+- a note or thought whose `came-up` or `expires` is today, open (or a thought resolved today) — on
+  that day only: it never rolls over, and a `do-on` or `deadline` set on it by hand counts for
+  nothing. Past its `expires` it stays where it is outside Today (Project, All) with an "expired
+  Nov 20" hint; nothing archives it.
 
 **Reason** — each Today row carries the first that applies (`reasonOn`): `overdue`, `due-today`,
 `planned` (`do-on` today), `rolled-over` (`do-on` earlier, with `plannedDaysAgo`). A note's or
-thought's is always `planned`. A recurring item's reason comes from its schedule alone, never its `deadline`: `lead-time` before `do-on`,
+thought's is `expires` (`expires` today) or `came-up` (`came-up` today), `expires` when both are. A recurring item's reason comes from its schedule alone, never its `deadline`: `lead-time` before `do-on`,
 `recurring-due` on and after it.
 
 ## Ticking
@@ -67,18 +74,19 @@ thought's is always `planned`. A recurring item's reason comes from its schedule
 Ticking sets `status: done` and `done-on` (field-only, [[storage-and-item-types]] "Writing an
 item"); the file stays where it is. The item stays crossed out, with the reason it had, until the
 next day boundary (`isVisibleOn`: open, or `done-on` = the planner day) — undo by unticking — then
-leaves Today and Project. A thought resolved on its planned day does the same in Today. A recurring
+leaves Today and Project. A thought resolved on its day in Today does the same there. A recurring
 item is never crossed out: done advances it ([[recurring]] "The row").
 
 ## Order inside every list
 
-`compareTasks`: deadline → `do-on` → `importance` (highest first) → `created`; an unset value sorts
+`compareTasks`: deadline → `do-on` (a note's or thought's `expires`) → `importance` (highest first) → `created`; an unset value sorts
 after every set one; then title and path, so the order never depends on the read.
 
 ## Row hints
 
 `labels.ts` turns a row into its hints, relative to the planner day: Today's reason ("Overdue",
-"Due today", "planned N days ago", "Due in 3 days", "Missed 2×"), the deadline when it isn't the
-reason, a recurring item's rule, a note's or thought's own ("added Nov 12", "resolved today"; in
-All also its planned day, "do Fri"); dates as "today", "tomorrow", a weekday within six days, "Nov 20",
+"Due today", "planned N days ago", "Due in 3 days", "Missed 2×", "came up today", "expires today"),
+the deadline when it isn't the reason, a recurring item's rule; a note's or thought's own outside
+Today — its Expires ("expires Fri", "expired Nov 10"), else its Came up ("came up Nov 12"), else
+when the file was added ("added Nov 12") — and "resolved today"; dates as "today", "tomorrow", a weekday within six days, "Nov 20",
 "Nov 20, 2027"; Today's header as "Tue, Nov 17" (`dayHeading`); importance as `!3`.

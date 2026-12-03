@@ -13,7 +13,7 @@ export const USAGE = `Usage: pomade-planner today [--project <name>] [--json] [-
 
 Prints the Planner's Today: overdue tasks, tasks due today, tasks planned for today or
 earlier, recurring tasks that are due, missed or inside their lead time, and the notes and
-thoughts planned for the day — the same items, in the same order and under the same project
+thoughts that came up or expire on the day — the same items, in the same order and under the same project
 headings, as Today in Pomade — and the path of the day's daily note when there is one.
 
   --project <name>     only that project's items, as Today's "Only <project>" filter shows them;
@@ -63,6 +63,10 @@ export interface TodayReport {
     /** `done`: a task ticked on the day; `resolved`: a thought resolved on the day. */
     status: "open" | "done" | "resolved";
     "do-on": LocalDate | null;
+    /** A note's or thought's `came-up`; `null` for every other type. */
+    "came-up": LocalDate | null;
+    /** A note's or thought's `expires`; `null` for every other type. */
+    expires: LocalDate | null;
     deadline: LocalDate | null;
     importance: number | null;
     created: LocalDate | null;
@@ -94,6 +98,8 @@ export function todayReport(day: LocalDate, rows: readonly TodayRow[], unreadabl
       project: projectOf(task.folder),
       status: !task.done ? "open" : task.type === "thought" ? "resolved" : "done",
       "do-on": task.doOn,
+      "came-up": task.cameUp,
+      expires: task.expires,
       deadline: task.deadline,
       importance: task.importance,
       created: task.created,
@@ -114,6 +120,8 @@ const REASON_WORDS: Record<TodayRow["reason"], string> = {
   "rolled-over": "rolled over",
   "recurring-due": "due",
   "lead-time": "coming up",
+  "came-up": "came up today",
+  expires: "expires today",
 };
 
 /** A row's mark: a task's checkbox; a note or thought — no checkbox in the views — its type. */
@@ -123,7 +131,7 @@ function markOf(row: TodayRow): string {
 }
 
 function rowLine(row: TodayRow, day: LocalDate): string {
-  // A note's or thought's own hints (when it was added) say nothing of the day: its reason does.
+  // A note or thought reads by its reason alone ("came up today", "expires today"); its mark says when it is resolved.
   const own = row.task.type === "note" || row.task.type === "thought" ? [] : todayHints(row, day);
   const hints = own
     .filter((h) => h.kind !== "problem")

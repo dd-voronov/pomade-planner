@@ -32,17 +32,23 @@ from Pomade's editor, Obsidian, Finder, git or an agent — shows within about a
 |---|---|---|---|
 | **Task** | something to do | checkbox, Do on, Deadline, Importance | ticked: `status: done`, `done-on` |
 | **Recurring** | a task that comes back | round checkbox, a repeat rule, a `## Log` | never done: done and skip move it to its next date |
-| **Note** | a quick drop, not a task | a page glyph, an optional Do on | **Archive** moves it into `_archive/` |
-| **Thought** | something to think about later | a cloud glyph, an optional Do on | **Resolve**: `status: resolved`, `done-on` |
+| **Note** | a quick drop, not a task | a page glyph, Came up, an optional Expires | **Archive** moves it into `_archive/` |
+| **Thought** | something to think about later | a cloud glyph, Came up, an optional Expires | **Resolve**: `status: resolved`, `done-on` |
 | **Daily note** | the note of one day | a calendar glyph, checklist progress ("5/8") | — |
 
-Open notes and thoughts stand in Project, under **Notes and thoughts**, and in All; one with a
-**Do on** also stands in Today on that day — and only that day: it never rolls over. They are never
-in Recurring, and a Deadline or Importance set on them by hand is ignored. Daily notes live in All,
-and today's also as a card on top of Today. Changing an item's `type:` in its file keeps the file and its text; the views show it as the new
-type with the next read.
+Open notes and thoughts stand in Project, under **Notes and thoughts**, and in All; one also stands
+in Today on the day it **came up** and on the day it **expires** — those days only: it never rolls
+over. Past its Expires it stays in Project and All, marked "expired Nov 20"; nothing archives it.
+They are never in Recurring, and a Do on, Deadline or Importance set on them by hand is ignored.
+Daily notes live in All, and today's also as a card on top of Today. Changing an item's `type:` in
+its file keeps the file and its text; the views show it as the new type with the next read. The old
+type's fields stay in the file, unshown: a note made a task keeps `came-up:` and `expires:`, a task
+made a note keeps `do-on:`.
 
-**Dates.** *Do on* is the day you plan to do it; *Deadline* is the day it is due. Both optional.
+**Dates.** A task's *Do on* is the day you plan to do it; *Deadline* is the day it is due. Both
+optional. A note's or thought's *Came up* is the day it came to mind — today when you add it, a past
+day if you set one; *Expires* is its last day of relevance, optional. `created:` is the day the file
+was written, its name's date; the Planner never edits it.
 **Importance** is a plain number, higher = more important; a row shows it as `!3`.
 
 **The day** runs from the day boundary (default 03:00, see [settings](settings.md#planner)) to the
@@ -85,7 +91,7 @@ Each view's tab shows its open count (Project: open tasks and recurring items du
 thoughts aside; Recurring: ended items left out; All: open items only, daily notes and archived
 items aside).
 
-**Order** inside every list: deadline, then Do on, then importance (highest first), then created; an
+**Order** inside every list: deadline, then Do on (a note's or thought's Expires), then importance (highest first), then created; an
 unset value sorts after every set one; then title.
 
 **Headings.** "No project" first, then each project by name, each with its open count. Two projects
@@ -124,9 +130,10 @@ A row also shows its deadline when that isn't its reason, its importance, and a 
 rule in words. Ticking a task crosses it out; it leaves Today at the next day boundary. Untick to
 undo.
 
-A note or thought whose Do on is today stands among its group's tasks with its glyph and its own
-actions (Archive, Resolve). The next day it is gone from Today — it doesn't roll over. A thought
-resolved there stays crossed out until the boundary.
+A note or thought that came up today, or expires today, stands among its group's tasks with its
+glyph, its own actions (Archive, Resolve) and the hint "came up today" or "expires today" (expires
+when both). The next day it is gone from Today — it doesn't roll over. A thought resolved there
+stays crossed out until the boundary.
 
 ### Project
 
@@ -210,7 +217,7 @@ briefly marked; with ⇧⌘↵ its compact view opens beside it.
 ### Where the new item shows
 
 The Planner stays on the view when it lists the new item. Otherwise it goes to **Project** when
-Project lists it (a note with no day, a task with no date added from Today), else to **All**, its
+Project lists it (a task with no date added from Today, a note whose Came up isn't today), else to **All**, its
 filters widened by just the item's project and type. A folded group holding the item unfolds.
 
 ### The form
@@ -220,12 +227,13 @@ filters widened by just the item's project and type. A folded group holding the 
 | **Title** | focused; required |
 | **Project** | starts as the active project ("No project" at Workspace). ↓, Space, a click or typing opens the two-step picker. The form's head shows the folder the item goes into |
 | **Type** | Task · Recurring · Note · Thought · Daily. ⌥Tab / ⌥⇧Tab walk it from any field |
-| **Do on**, **Deadline** | date phrases: `today`, `tomorrow`, `fri`, `+3d`, `+2w`, `+1mo`, `nov 20`, `2026-11-20`. The resolved date shows on the label's line ("Fri, Nov 20"), or why it isn't one. A note and a thought take Do on alone |
+| **Do on**, **Deadline** | a task's. Date phrases: `today`, `tomorrow`, `fri`, `+3d`, `+2w`, `+1mo`, `nov 20`, `2026-11-20`. The resolved date shows on the label's line ("Fri, Nov 20"), or why it isn't one |
+| **Came up**, **Expires** | a note's and a thought's, in Do on's and Deadline's places; the same date phrases. Came up takes a past day too: `yesterday`, `nov 2 2026`, `2026-11-02` |
 | **Importance** | a number; a task's only |
 | **Details** | the file's text under its frontmatter, markdown as typed; Enter is a new line. Not for Daily |
 
-Pre-fills: the project is the context's; from Today Do on = `today` — a note or thought added there
-stands in Today too; from Recurring the type is Recurring; elsewhere a task with no date. **Daily**
+Pre-fills: the project is the context's; from Today a task's Do on = `today`; a note's or thought's
+Came up = `today` from every view (so it stands in Today that day) and Expires empty; from Recurring the type is Recurring; elsewhere a task with no date. **Daily**
 opens today's daily note in an editor tab (making it first from the template when it isn't there).
 
 **Keys:** Enter adds (from any field but Details); ⌘↵ adds from Details too; ⇧⌘↵ adds and opens —
@@ -255,7 +263,7 @@ The pane shows:
 - **Head** — the type (with "done", "resolved" or "archived"), the row's own actions (Skip,
   Resolve/Reopen, Archive, Restore), its pin, **Open in tab** (the file in Pomade's editor) and ×.
 - **Fields** — the checkbox and title, a task's Do on, Deadline and Importance, a note's or thought's
-  Do on, a recurring item's repeat editor, and **Details** (the file's text). Type and project are
+  Came up and Expires (`created:` and the file name stay as written), a recurring item's repeat editor, and **Details** (the file's text). Type and project are
   changed in the file.
 - **Log** — a recurring item's `## Log`, read-only, under Details.
 - **Foot** — the rule in words and the next date, fields in the file that aren't valid values, the
@@ -411,8 +419,8 @@ Dates only — no times, no alarms, nothing while Pomade is closed.
 | due today | deadline today | due today |
 | soon | — | inside its lead time |
 
-A task only planned for today (Do on, no deadline) is not "due", nor is a note or thought planned
-for today. Ticked items are out.
+A task only planned for today (Do on, no deadline) is not "due", nor is a note or thought that came
+up or expires today. Ticked items are out.
 
 **Badge** on the Planner icon: overdue + due today; red when anything is overdue; gone at zero. It
 follows file changes within about a second and the day boundary.
@@ -437,20 +445,21 @@ is due (soon included).
 pomade-planner today [--project <name>] [--json] [--date YYYY-MM-DD]
 ```
 
-Prints Today as the Planner shows it — the same items, notes and thoughts planned for the day
-included, in the same order and under the same project headings — and the day's daily note path.
+Prints Today as the Planner shows it — the same items, the notes and thoughts that came up or expire
+that day included, in the same order and under the same project headings — and the day's daily note path.
 It reads the files directly, so it works with Pomade closed.
 
 | Option | Effect |
 |---|---|
 | *(none)* | the whole workspace |
 | `--project <name>` | one project's items, as **Only *project*** shows Today. Name in any case, its heading label (`QuizLab (Archive)`), `<name> (<group>)`, or its folder name |
-| `--json` | one JSON object: `day`, `daily-note`, `items` (each with `title`, `type`, `project`, `status`, `do-on`, `deadline`, `importance`, `created`, `done-on`, `reason`, `planned-days-ago`, `missed`, `path`), `unreadable` |
+| `--json` | one JSON object: `day`, `daily-note`, `items` (each with `title`, `type`, `project`, `status`, `do-on`, `came-up`, `expires`, `deadline`, `importance`, `created`, `done-on`, `reason`, `planned-days-ago`, `missed`, `path`), `unreadable` |
 | `--date YYYY-MM-DD` | Today as of that planner day |
 | `-h`, `--help` | usage |
 
-`reason` is one of `overdue`, `due-today`, `planned`, `rolled-over`, `recurring-due`, `lead-time`
-(a note's or thought's is `planned`); `status` is `open`, `done` (a task ticked that day) or
+`reason` is one of `overdue`, `due-today`, `planned`, `rolled-over`, `recurring-due`, `lead-time`,
+and for a note or thought `came-up` or `expires`; `do-on` is a task's, `came-up` and `expires` a
+note's or thought's (`null` on the others); `status` is `open`, `done` (a task ticked that day) or
 `resolved` (a thought resolved that day).
 
 Text output:
@@ -461,7 +470,7 @@ Today — Tue, Nov 17, 2026
 
 No project
   [ ] Buy printer ink — due today
-  (note) Gift ideas — planned today
+  (note) Gift ideas — came up today
 
 QuizLab
   [ ] Upload invoices — missed 2×, since Oct 5, monthly on the 5th

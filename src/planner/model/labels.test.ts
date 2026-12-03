@@ -49,9 +49,11 @@ describe("todayHints", () => {
     expect(hints(fields)).toEqual(expected);
   });
 
-  it("a note or thought planned for the day: its own hints, never a reason or its planned day", () => {
-    expect(hints({ type: "note", doOn: D, created: "2026-11-12" })).toEqual([["created", "added Nov 12", "muted"]]);
-    expect(hints({ type: "thought", doOn: D, done: true, doneOn: D })).toEqual([["done", "resolved today", "muted"]]);
+  it("a note or thought: why it is there — came up today, expires today (expires when both); a resolved thought, resolved today", () => {
+    expect(hints({ type: "note", cameUp: D, created: "2026-11-12" })).toEqual([["came-up", "came up today", "muted"]]);
+    expect(hints({ type: "thought", cameUp: "2026-11-02", expires: D })).toEqual([["expires", "expires today", "warning"]]);
+    expect(hints({ type: "note", cameUp: D, expires: D })).toEqual([["expires", "expires today", "warning"]]);
+    expect(hints({ type: "thought", expires: D, done: true, doneOn: D })).toEqual([["done", "resolved today", "muted"]]);
   });
 
   it("names invalid fields", () => {
@@ -172,12 +174,27 @@ describe("notes, thoughts and daily notes on a row", () => {
       ["archived", "archived"],
     ]);
     expect(hints(task({ type: "thought", done: true, doneOn: D }))).toEqual([["done", "resolved today"]]);
-    expect(hints(task({ type: "note", created: "2026-11-12", doOn: "2026-11-20" }))).toEqual([["do-on", "do Fri"]]);
-    expect(hints(task({ type: "thought", created: "2026-11-12", doOn: D, done: true, doneOn: D }))).toEqual([["done", "resolved today"]]);
+    expect(hints(task({ type: "thought", created: "2026-11-12", expires: D, done: true, doneOn: D }))).toEqual([["done", "resolved today"]]);
     expect(hints(task({ archived: true, doOn: "2026-11-18" }))).toEqual([
       ["do-on", "do tomorrow"],
       ["archived", "archived"],
     ]);
+  });
+
+  it("an open note's or thought's day outside Today: when it expires or expired, else when it came up, else when it was added", () => {
+    const hints = (t: Parameters<typeof allHints>[0]) => allHints(t, D).map((h) => [h.kind, h.text, h.tone]);
+    const n = { type: "note", created: "2026-11-01", cameUp: "2026-11-05" } as const;
+    expect(hints(task({ ...n, expires: "2026-11-20" }))).toEqual([["expires", "expires Fri", "muted"]]);
+    expect(hints(task({ ...n, expires: D }))).toEqual([["expires", "expires today", "warning"]]);
+    expect(hints(task({ ...n, expires: "2026-11-16" }))).toEqual([["expires", "expired yesterday", "muted"]]);
+    expect(hints(task({ ...n, type: "thought", expires: "2026-11-10" }))).toEqual([["expires", "expired Nov 10", "muted"]]);
+    expect(hints(task({ ...n, expires: "2026-11-10", archived: true }))).toEqual([
+      ["expires", "expired Nov 10", "muted"],
+      ["archived", "archived", "muted"],
+    ]);
+    expect(hints(task(n))).toEqual([["came-up", "came up Nov 5", "muted"]]);
+    expect(hints(task({ ...n, cameUp: D }))).toEqual([["came-up", "came up today", "muted"]]);
+    expect(hints(task({ type: "note", created: "2026-11-01" }))).toEqual([["created", "added Nov 1", "muted"]]);
   });
 
   it("progress all ticked reads in the accent", () => {

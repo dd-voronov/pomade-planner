@@ -52,8 +52,9 @@ again.
   and close.
 - **Fields:** the add form's fields (`ItemFields`, editing — without the project and the type
   switch): the title (a file without one shows its row's title as the placeholder), a task's
-  `do-on`, `deadline` and `importance`, a note's or thought's `do-on` — dates read `YYYY-MM-DD` and
-  take phrases — a recurring item's rule in the repeat editor, and **Details**: the file's body as raw markdown, as tall as its
+  `do-on`, `deadline` and `importance`, a note's or thought's **Came up** (`came-up`, a past day
+  too) and **Expires** (`expires`) — dates read `YYYY-MM-DD` and take phrases; `created` and the
+  file name stay as written — a recurring item's rule in the repeat editor, and **Details**: the file's body as raw markdown, as tall as its
   text (the pane scrolls). The type and the project stand: they are changed in the file.
 - **Log:** a recurring item's `## Log`, when it is the body's last section, is not part of Details
   (`bodyParts`): it shows under it, read-only, and stays in the file byte for byte.

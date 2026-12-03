@@ -20,5 +20,11 @@ export const SELECT_ROW_HINT = "⇧-click or ⇧Space: select the range from the
 /** A date field of the Planner: what it takes besides a date. */
 export const DATE_FIELD_HINT = "A date or a phrase: today, fri, +3d, nov 20";
 
+/** A note's or thought's Came up: what the day means, then what it takes — a past day too. */
+export const CAME_UP_HINT = "The day it came to mind — it stands in Today then. A date or a phrase: today, yesterday, nov 2 2026";
+
+/** A note's or thought's Expires: what the day means, then what it takes. */
+export const EXPIRES_HINT = "The last day it matters — it stands in Today then. A date or a phrase: fri, +2w, nov 20";
+
 /** Every hint above, for the check that they write keys one way. */
-export const HINTS: readonly string[] = [OPEN_HINT_PANEL, OPEN_HINT_TAB, CARD_HINT, SELECT_ROW_HINT, DATE_FIELD_HINT];
+export const HINTS: readonly string[] = [OPEN_HINT_PANEL, OPEN_HINT_TAB, CARD_HINT, SELECT_ROW_HINT, DATE_FIELD_HINT, CAME_UP_HINT, EXPIRES_HINT];

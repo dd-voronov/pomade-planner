@@ -66,22 +66,26 @@ One tasks root, chosen on first run — onboarding asks; there is no silent defa
 | `task` | something to do | `do-on`, `deadline`, `importance` | `open` · `done` |
 | `recurring` | a task that comes back | `do-on`, `deadline`, `importance`, `repeat` | `open` (always; done/skip advance it) |
 | `daily-note` | the structured note of one day | `date` | — |
-| `note` | a quick drop; not a task | `do-on` | `open`; archived = moved to `_archive/` |
-| `thought` | something to think about later | `do-on` | `open` · `resolved` (`done-on` set) |
+| `note` | a quick drop; not a task | `came-up`, `expires` | `open`; archived = moved to `_archive/` |
+| `thought` | something to think about later | `came-up`, `expires` | `open` · `resolved` (`done-on` set) |
 
 - **Common fields:** `type`, `title`, `status`, `created`; `done-on` once done/resolved
-  (`FIELD`). A task's `status` other than `done` reads as open; a missing `title` is the file
+  (`FIELD`). `created` is the system's: the planner day the file was written, the file name's date,
+  never shown for editing. A task's `status` other than `done` reads as open; a missing `title` is the file
   name; a daily note without one reads as its date ("Tue, Nov 10").
 - **Values.** Dates are `YYYY-MM-DD`; a date or `importance` that isn't a value of its kind
   (`do-on: next week`) reads as unset, and the row names the field (`Task.problems`).
   `importance` is a plain number, **higher = more important**; empty sorts below any number.
 - **Changing `type`** is a one-field edit: the file, description and history stay; the new type's
-  fields appear in the editor, and the views show the item as its new type with the next read.
+  fields appear in the editor, and the views show the item as its new type with the next read. The
+  old type's fields stay in the file, unshown and unread: a note made a task keeps its `came-up`
+  and `expires`, a task made a note its `do-on` — the Planner never deletes them.
 - **Notes, thoughts and daily notes** have no checkbox (a glyph of their type in its place) and are
   never in Recurring (`isTaskType`, `isScheduled`); Project lists the open notes and thoughts under
-  "Notes and thoughts" and never a daily note ([[views]] "The views"). A note or thought with a `do-on`
-  stands in Today on that day only ([[days-and-today]] "What Today contains"); a `deadline` or
-  `importance` set on one by hand, and any date on a daily note, are ignored there.
+  "Notes and thoughts" and never a daily note ([[views]] "The views"). A note or thought stands in
+  Today on its `came-up` day and on its `expires` day, those days only ([[days-and-today]] "What
+  Today contains"); a `do-on`, `deadline` or `importance` set on one by hand, and any date on a daily
+  note, are ignored there.
 - **Checkboxes inside a body** are plain markdown with no planner logic (a daily note's count as
   its progress, [[daily-notes]] "Progress").
 - `recurring` adds `repeat:` and a `## Log` in the body ([[recurring]]).
@@ -99,13 +103,24 @@ created: 2026-11-09
 ---
 ```
 
+```yaml
+---
+type: note
+title: Quiz timer idea
+status: open
+came-up: 2026-11-10
+expires: 2026-11-30
+created: 2026-11-12
+---
+```
+
 ## Writing an item
 
 - **New file** (`newTaskContent`, `create.ts`): the frontmatter is `type`, `title` (a YAML string
   that reads back as itself, `yamlString`), `status: open`, then — a task or recurring item —
   the `do-on`, `deadline` and `importance` that are set and a recurring item's `repeat:` block as
   `pomade-kit` formats it (`formatSchedule`), then `created`; a note or a thought carries its
-  `do-on` when set, and no other date. Details typed in the form are the body ([[quick-add]]
+  `came-up` and `expires` when set, and no other date. Details typed in the form are the body ([[quick-add]]
   "Fields").
 - **Ticking** (`tick.ts`, `tickTask`): field-only writes of `status: done` and `done-on: <planner
   day>`, or back to `open` with `done-on` removed; the file stays where it is. **Resolving** a

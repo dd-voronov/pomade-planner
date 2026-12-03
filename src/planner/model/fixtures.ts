@@ -15,6 +15,8 @@ export function task(fields: Partial<Task> = {}): Task {
     archived: false,
     date: null,
     doOn: null,
+    cameUp: null,
+    expires: null,
     deadline: null,
     importance: null,
     created: null,

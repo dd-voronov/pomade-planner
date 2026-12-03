@@ -112,12 +112,21 @@ describe("newTaskContent — a recurring item", () => {
 });
 
 describe("notes and thoughts", () => {
-  it("type, title, status, do-on when set, created — no deadline, no importance, no body", () => {
-    expect(newTaskContent({ type: "note", title: "Idea: a quiz timer", doOn: "2026-11-18", deadline: "2026-11-20", importance: 3, created: "2026-11-17" })).toBe(
-      '---\ntype: note\ntitle: "Idea: a quiz timer"\nstatus: open\ndo-on: 2026-11-18\ncreated: 2026-11-17\n---\n',
+  it("type, title, status, came-up and expires when set, created — no do-on, deadline, importance or body", () => {
+    expect(newTaskContent({ type: "note", title: "Idea: a quiz timer", doOn: "2026-11-18", cameUp: "2026-11-10", expires: "2026-11-30", deadline: "2026-11-20", importance: 3, created: "2026-11-17" })).toBe(
+      '---\ntype: note\ntitle: "Idea: a quiz timer"\nstatus: open\ncame-up: 2026-11-10\nexpires: 2026-11-30\ncreated: 2026-11-17\n---\n',
+    );
+    expect(newTaskContent({ type: "thought", title: "Why do we test", doOn: null, cameUp: "2026-11-17", expires: null, deadline: null, importance: null, created: "2026-11-17" })).toBe(
+      "---\ntype: thought\ntitle: Why do we test\nstatus: open\ncame-up: 2026-11-17\ncreated: 2026-11-17\n---\n",
     );
     expect(newTaskContent({ type: "thought", title: "Why do we test", doOn: null, deadline: null, importance: null, created: "2026-11-17" })).toBe(
       "---\ntype: thought\ntitle: Why do we test\nstatus: open\ncreated: 2026-11-17\n---\n",
+    );
+  });
+
+  it("a task takes none of a note's dates", () => {
+    expect(newTaskContent({ title: "Buy ink", doOn: null, cameUp: "2026-11-10", expires: "2026-11-30", deadline: null, importance: null, created: "2026-11-17" })).toBe(
+      "---\ntype: task\ntitle: Buy ink\nstatus: open\ncreated: 2026-11-17\n---\n",
     );
   });
 });

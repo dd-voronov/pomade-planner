@@ -1,8 +1,8 @@
 // Quick add ([[quick-add]]): the fields as typed — date phrases resolved against the planner day,
 // importance as a number — and the new item's file: `<created>-<slug>.md` in the tasks root (a
 // taken name becomes `-2`, `-3`, …), its frontmatter in the order of [[storage-and-item-types]] "Writing an item". A recurring item carries
-// its `repeat:` block as `pomade-kit` formats it; a note or a thought takes a `do-on` alone. Details
-// are the file's body, as typed.
+// its `repeat:` block as `pomade-kit` formats it; a note or a thought takes a `came-up` and an
+// `expires` alone. Details are the file's body, as typed.
 
 import { parseDatePhrase } from "pomade-kit/dates";
 import { joinPath } from "pomade-kit/protocol";
@@ -57,11 +57,15 @@ export const taskFilePath = (root: string, created: LocalDate, title: string, n 
 export type NewItemType = "task" | "recurring" | "note" | "thought";
 
 export interface NewTask {
-  /** `task` (the default) or `recurring` (with `repeat`), `note` or `thought` (a `do-on` alone: no deadline, no importance). */
+  /** `task` (the default) or `recurring` (with `repeat`), `note` or `thought` (a `came-up` and an `expires` alone: no `do-on`, deadline or importance). */
   type?: NewItemType;
   /** Normalized, non-empty. */
   title: string;
   doOn: LocalDate | null;
+  /** A note's or thought's day it came to mind; absent: none. */
+  cameUp?: LocalDate | null;
+  /** A note's or thought's last day of relevance; absent: none. */
+  expires?: LocalDate | null;
   deadline: LocalDate | null;
   importance: number | null;
   /** The planner day it was added on. */
@@ -81,7 +85,7 @@ export function detailsBody(details: string): string {
   return details.endsWith("\n") ? details : `${details}\n`;
 }
 
-/** A new item's text: `type`, `title`, `status`, the dates and importance that are set (a note's or thought's `do-on` alone), a recurring item's `repeat:`, `created`; then its body. */
+/** A new item's text: `type`, `title`, `status`, the dates and importance that are set (a note's or thought's `came-up` and `expires` alone), a recurring item's `repeat:`, `created`; then its body. */
 export function newTaskContent(t: NewTask): string {
   const type = t.type ?? (t.repeat === undefined ? "task" : "recurring");
   const lines = [`${FIELD.type}: ${type}`, `${FIELD.title}: ${yamlString(t.title)}`, `${FIELD.status}: ${STATUS.open}`];
@@ -90,7 +94,11 @@ export function newTaskContent(t: NewTask): string {
     if (t.deadline !== null) lines.push(`${FIELD.deadline}: ${t.deadline}`);
     if (t.importance !== null) lines.push(`${FIELD.importance}: ${t.importance}`);
     if (t.repeat !== undefined) lines.push(formatSchedule(FIELD.repeat, t.repeat));
-  } else if (t.doOn !== null) lines.push(`${FIELD.doOn}: ${t.doOn}`);
+  } else {
+    const { cameUp = null, expires = null } = t;
+    if (cameUp !== null) lines.push(`${FIELD.cameUp}: ${cameUp}`);
+    if (expires !== null) lines.push(`${FIELD.expires}: ${expires}`);
+  }
   lines.push(`${FIELD.created}: ${t.created}`);
   return `---\n${lines.join("\n")}\n---\n${t.body ?? ""}`;
 }

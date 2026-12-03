@@ -213,8 +213,8 @@ test.describe("the add form in place, in the tab", () => {
     await page.keyboard.press("Alt+Tab");
     await page.keyboard.press("Alt+Tab");
     await expect(a.getByTestId("qa-type-note")).toBeChecked();
-    // A note with no day stands in Project, under "Notes and thoughts" — folded until now.
-    await a.getByTestId("qa-do-on").fill("");
+    // A note with no Came up stands in Project, under "Notes and thoughts" — folded until now.
+    await a.getByTestId("qa-came-up").fill("");
     await a.getByTestId("qa-title").press("Enter");
     await expect(a.getByTestId("add-form")).toHaveCount(0);
     await expect(a.getByTestId("view-project")).toHaveAttribute("aria-selected", "true");
@@ -491,7 +491,7 @@ test.describe("Details", () => {
       await a.getByTestId("qa-title").press("Enter");
       await expect(row(a, title).getByTestId("task-open")).toBeFocused();
       const slug = title.toLowerCase().replaceAll(" ", "-");
-      expect(await fileText(page, `Tasks/2026-11-17-${slug}.md`)).toBe(`---\ntype: ${type}\ntitle: ${title}\nstatus: open\ncreated: 2026-11-17\n---\n${body}`);
+      expect(await fileText(page, `Tasks/2026-11-17-${slug}.md`)).toBe(`---\ntype: ${type}\ntitle: ${title}\nstatus: open\ncame-up: 2026-11-17\ncreated: 2026-11-17\n---\n${body}`);
     }
   });
 
@@ -714,7 +714,7 @@ test.describe("the overlay", () => {
     await expect.poll(() => heights(a)).toEqual({ frame: 236, form: 236 });
     await details.press("Meta+Enter");
     await expect(page.locator("#stage iframe")).toHaveCount(0);
-    expect(await fileText(page, "Tasks/2026-11-17-buy-a-lamp.md")).toBe("---\ntype: note\ntitle: Buy a lamp\nstatus: open\ncreated: 2026-11-17\n---\none\ntwo\n");
+    expect(await fileText(page, "Tasks/2026-11-17-buy-a-lamp.md")).toBe("---\ntype: note\ntitle: Buy a lamp\nstatus: open\ncame-up: 2026-11-17\ncreated: 2026-11-17\n---\none\ntwo\n");
   });
 
   test("the project picker takes the form's place in the frame as it is: no resize while it is open", async ({ page }) => {

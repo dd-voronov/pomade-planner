@@ -5,9 +5,12 @@
 // whose frontmatter can't be parsed is "unreadable" — shown greyed, never dropped. Every other
 // file (no frontmatter, no `type:`, a type the Planner doesn't know) is ignored.
 //
-// Fields ([[storage-and-item-types]] "Item types"): `title`, `status` (`done` — `resolved` for a thought — else open), `do-on`,
-// `deadline`, `created`, `done-on`, a daily note's `date` (`YYYY-MM-DD`), `importance` (a number;
-// higher = more important). A field that is set but isn't a value of its kind counts as unset, and
+// Fields ([[storage-and-item-types]] "Item types"): `title`, `status` (`done` — `resolved` for a thought — else open), `do-on`
+// (a note's or thought's `came-up` and `expires` in its place), `deadline`, `created`, `done-on`, a
+// daily note's `date` (`YYYY-MM-DD`), `importance` (a number; higher = more important). A date field
+// on a type it doesn't belong to reads as unset and stays in the file untouched — a note made a task
+// by hand keeps its `expires:`, a task made a note its `do-on:`. A field that is set but isn't a
+// value of its kind counts as unset, and
 // the item names it in `problems`. A `recurring` item also carries its `repeat:` rule (or the kit's
 // error) and the newest entry of its `## Log`, read from its text (recurring.ts); a daily note its
 // checkbox progress, and any item read with its text its description excerpt (body.ts).
@@ -26,11 +29,16 @@ export type PlannerType = (typeof PLANNER_TYPES)[number];
 /** The types with a checkbox and dates — the only ones Today and Project show. */
 export const isTaskType = (type: PlannerType): boolean => type === "task" || type === "recurring";
 
+/** The types that take a Came up and an Expires instead of a Do on. */
+export const isNoteType = (type: PlannerType): boolean => type === "note" || type === "thought";
+
 export const FIELD = {
   type: "type",
   title: "title",
   status: "status",
   doOn: "do-on",
+  cameUp: "came-up",
+  expires: "expires",
   deadline: "deadline",
   importance: "importance",
   created: "created",
@@ -58,7 +66,12 @@ export interface Task {
   archived: boolean;
   /** A daily note's `date:`. */
   date: LocalDate | null;
+  /** `do-on` — a task's or recurring item's planned day; `null` for a note or thought. */
   doOn: LocalDate | null;
+  /** A note's or thought's `came-up`: the day it came to mind; `null` for every other type. */
+  cameUp: LocalDate | null;
+  /** A note's or thought's `expires`: its last day of relevance; `null` for every other type. */
+  expires: LocalDate | null;
   deadline: LocalDate | null;
   importance: number | null;
   created: LocalDate | null;
@@ -183,6 +196,7 @@ export function taskOf(entry: ItemEntry, folder: string | null = null, text: str
   if (type === null || !fm) return null;
   const problems: string[] = [];
   const recurring = type === "recurring";
+  const noteLike = isNoteType(type);
   const title = textOf(fm[FIELD.title]);
   const body = text === null ? null : getBody(text);
   return {
@@ -195,7 +209,9 @@ export function taskOf(entry: ItemEntry, folder: string | null = null, text: str
     done: isClosed(type, textOf(fm[FIELD.status])),
     archived,
     date: type === "daily-note" ? dateField(fm, FIELD.date, problems) : null,
-    doOn: dateField(fm, FIELD.doOn, problems),
+    doOn: noteLike ? null : dateField(fm, FIELD.doOn, problems),
+    cameUp: noteLike ? dateField(fm, FIELD.cameUp, problems) : null,
+    expires: noteLike ? dateField(fm, FIELD.expires, problems) : null,
     deadline: dateField(fm, FIELD.deadline, problems),
     importance: numberField(fm, FIELD.importance, problems),
     created: dateField(fm, FIELD.created, problems),

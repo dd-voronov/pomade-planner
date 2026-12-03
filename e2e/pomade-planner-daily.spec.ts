@@ -206,9 +206,13 @@ test.describe("daily notes, notes, thoughts and pins in a real Pomade", () => {
     await page.keyboard.press("Tab");
     for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowRight");
     await expect(overlay.getByTestId("qa-type-thought")).toBeChecked();
-    await expect(overlay.getByTestId("qa-do-on")).toHaveValue("");
+    await expect(overlay.getByTestId("qa-came-up")).toHaveValue("today");
+    await expect(overlay.getByTestId("qa-expires")).toHaveValue("");
+    await expect(overlay.getByTestId("qa-do-on")).toHaveCount(0);
     await expect(overlay.getByTestId("qa-deadline")).toHaveCount(0);
     await shot(page, "e006-pomade-quick-add-thought-overlay");
+    // With no Came up the thought has no day in Today.
+    await overlay.getByTestId("qa-came-up").fill("");
     await page.keyboard.press("Enter");
     await expect(page.getByTestId("app-overlay")).toHaveCount(0);
     const name = "2026-11-10-should-nora-start-piano.md";
@@ -242,7 +246,7 @@ test.describe("daily notes, notes, thoughts and pins in a real Pomade", () => {
     await shot(page, "e006-pomade-quick-add-note-overlay");
     await overlay.getByTestId("qa-type-note").press("Enter");
     await expect(page.getByTestId("app-overlay")).toHaveCount(0);
-    await expect.poll(() => text("2026-11-10-lamp-for-the-desk.md").catch(() => null)).toBe("---\ntype: note\ntitle: Lamp for the desk\nstatus: open\ncreated: 2026-11-10\n---\n");
+    await expect.poll(() => text("2026-11-10-lamp-for-the-desk.md").catch(() => null)).toBe("---\ntype: note\ntitle: Lamp for the desk\nstatus: open\ncame-up: 2026-11-10\ncreated: 2026-11-10\n---\n");
   });
 
   test("“Archive” on a note moves it into _archive/ (its sub-folder kept); it leaves All unless archived items are shown", async () => {
@@ -288,7 +292,7 @@ test.describe("daily notes, notes, thoughts and pins in a real Pomade", () => {
     await p.getByTestId("view-today").click();
   });
 
-  test("changing type: in Pomade's editor re-renders the item as the new type within ~1 s — a note planned for the day stays in Today", async () => {
+  test("changing type: in Pomade's editor re-renders the item as the new type within ~1 s — a task made a note keeps its do-on in the file, unread: it leaves Today", async () => {
     const p = await openPanel();
     await expect(row(p, "Call the dentist")).toBeVisible();
     await row(p, "Call the dentist").getByTestId("task-open").click({ modifiers: ["Meta"] });
@@ -301,12 +305,13 @@ test.describe("daily notes, notes, thoughts and pins in a real Pomade", () => {
     await page.keyboard.press("Meta+s");
     await expect.poll(() => text("2026-11-07-call-the-dentist.md")).toContain("type: note");
     const saved = Date.now();
-    // Its do-on is the day: as a note it stays in Today, with its type's glyph in the checkbox's place.
-    await expect(row(p, "Call the dentist")).toHaveAttribute("data-type", "note", { timeout: 1_500 });
+    // A note's day in Today is its Came up or Expires: the do-on it kept counts for nothing.
+    await expect(row(p, "Call the dentist")).toHaveCount(0, { timeout: 1_500 });
     expect(Date.now() - saved).toBeLessThan(1_500);
-    await expect(row(p, "Call the dentist").getByTestId("task-check")).toHaveCount(0);
     await p.getByTestId("view-all").click();
     await expect(row(p, "Call the dentist")).toHaveAttribute("data-type", "note");
+    await expect(row(p, "Call the dentist").getByTestId("task-check")).toHaveCount(0);
+    expect(await text("2026-11-07-call-the-dentist.md")).toContain("do-on: 2026-11-10\n");
     await p.getByTestId("view-today").click();
   });
 

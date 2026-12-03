@@ -1,7 +1,7 @@
 import { useId, useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import type { LocalDate } from "pomade-kit/schedule";
 
-import { DATE_FIELD_HINT } from "../core/hints";
+import { CAME_UP_HINT, DATE_FIELD_HINT, EXPIRES_HINT } from "../core/hints";
 import type { DateField } from "./model/create";
 import { hasDetails, ITEM_KINDS, stepKind, type DraftCheck, type ItemDraft, type ItemKind } from "./model/item-draft";
 import { longDate } from "./model/labels";
@@ -205,7 +205,7 @@ export interface ItemFieldsProps {
  * opens on ↓, Space, a click or typing in the field and takes the fields' place while open); the
  * type switch after it in the Tab order, so "title, Tab, qui" still picks a project; then the
  * type's own fields — a task's `do-on`, deadline (date phrases, resolved on the label's line
- * against the planner day) and importance, a note's or thought's `do-on` alone, a recurring item's
+ * against the planner day) and importance, a note's or thought's Came up and Expires, a recurring item's
  * repeat editor, a line about the daily note — and Details for every type but the daily note.
  *
  * Keys: ⌥Tab and ⌥⇧Tab walk the type from any field, focus staying where it is (on the title when
@@ -369,9 +369,9 @@ export function ItemFields({ draft, onChange, check, groups, chosen, picking, on
           <RepeatEditor draft={draft.repeat} onChange={(repeat) => set({ repeat })} result={check.repeat} anchor={check.repeatAnchor} />
         ) : (
           <div className="qa__fields">
-            <NotedInput id={`${id}-do-on`} label="Do on" value={draft.doOn} onChange={(doOn) => set({ doOn })} note={dateNote(check.doOn, check.day)} error={check.doOn.kind === "error"} testId="do-on" noteTestId="qa-do-on-resolved" placeholder="today, fri" tip={DATE_FIELD_HINT} />
             {kind === "task" ? (
               <>
+                <NotedInput id={`${id}-do-on`} label="Do on" value={draft.doOn} onChange={(doOn) => set({ doOn })} note={dateNote(check.doOn, check.day)} error={check.doOn.kind === "error"} testId="do-on" noteTestId="qa-do-on-resolved" placeholder="today, fri" tip={DATE_FIELD_HINT} />
                 <NotedInput id={`${id}-deadline`} label="Deadline" value={draft.deadline} onChange={(deadline) => set({ deadline })} note={dateNote(check.deadline, check.day)} error={check.deadline.kind === "error"} testId="deadline" noteTestId="qa-deadline-resolved" placeholder="nov 20, +3d" tip={DATE_FIELD_HINT} />
                 <NotedInput
                   id={`${id}-importance`}
@@ -386,7 +386,12 @@ export function ItemFields({ draft, onChange, check, groups, chosen, picking, on
                   inputMode="decimal"
                 />
               </>
-            ) : null}
+            ) : (
+              <>
+                <NotedInput id={`${id}-came-up`} label="Came up" value={draft.cameUp} onChange={(cameUp) => set({ cameUp })} note={dateNote(check.cameUp, check.day)} error={check.cameUp.kind === "error"} testId="came-up" noteTestId="qa-came-up-resolved" placeholder="today, yesterday" tip={CAME_UP_HINT} />
+                <NotedInput id={`${id}-expires`} label="Expires" value={draft.expires} onChange={(expires) => set({ expires })} note={dateNote(check.expires, check.day)} error={check.expires.kind === "error"} testId="expires" noteTestId="qa-expires-resolved" placeholder="fri, +2w" tip={EXPIRES_HINT} />
+              </>
+            )}
           </div>
         )}
         {edit !== undefined || hasDetails(kind) ? <Details value={draft.details} onChange={(details) => set({ details })} /> : null}

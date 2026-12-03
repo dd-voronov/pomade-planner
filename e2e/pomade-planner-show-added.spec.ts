@@ -125,13 +125,13 @@ test.describe("after an add from the overlay, the Planner shows the item, in a r
     await fixture.cleanup();
   });
 
-  test("the panel on Today: ⌘⇧A, a thought, ⌘↵ — the panel shows it in its list, on Project, marked; the editor keeps the keyboard", async () => {
+  test("the panel on Today: ⌘⇧A, a thought, ⌘↵ — it came up today, so the panel shows it in Today's list, marked; the editor keeps the keyboard", async () => {
     const p = await openPanel();
     await view(p, "today");
     await focusEditor();
     await quickAdd("Why do I sleep badly on Sundays", "Meta+Enter", 3);
     await expect.poll(() => read("2026-11-17-why-do-i-sleep-badly-on-sundays.md")).toContain("type: thought\n");
-    await panelOn("project", "Why do I sleep badly on Sundays");
+    await panelOn("today", "Why do I sleep badly on Sundays");
     await expect(editor()).toBeFocused();
     await shot(page, "e013-pomade-panel-thought");
   });

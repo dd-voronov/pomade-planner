@@ -55,16 +55,20 @@ change within about a second.
 | `status` | task, recurring | `open` · `done` (anything else reads as open) |
 | | thought | `open` · `resolved` |
 | | note | `open` (archiving moves the file instead) |
-| `do-on` | task, recurring, note, thought | `YYYY-MM-DD` — the day you plan to do it; a recurring item's next date, kept by the app; a note or thought stands in Today on that day only |
+| `do-on` | task, recurring | `YYYY-MM-DD` — the day you plan to do it; a recurring item's next date, kept by the app |
+| `came-up` | note, thought | `YYYY-MM-DD` — the day it came to mind (quick add sets today); it stands in Today that day |
+| `expires` | note, thought | `YYYY-MM-DD` — its last day of relevance; it stands in Today that day, and reads "expired …" after it |
 | `deadline` | task, recurring | `YYYY-MM-DD` — the day it is due |
 | `importance` | task, recurring | a number, higher = more important |
 | `repeat` | recurring | the rule, [below](#the-repeat-rule) |
-| `created` | all | `YYYY-MM-DD`, the planner day it was added |
+| `created` | all | `YYYY-MM-DD`, the planner day the file was written — its name's date; never edited by the app |
 | `done-on` | task, thought | `YYYY-MM-DD`, set when ticked or resolved |
 | `date` | daily-note | `YYYY-MM-DD` |
 
 A date or importance that isn't a value of its kind (`do-on: next week`) counts as unset, and the
-row names the problem ("do-on isn't a date (YYYY-MM-DD)"). Any other keys are kept and ignored.
+row names the problem ("do-on isn't a date (YYYY-MM-DD)"). Any other keys are kept and ignored — so
+are the keys of another type: a note made a task keeps `came-up` and `expires`, a task made a note
+keeps `do-on`, neither read.
 The body is free markdown; checkboxes in it are plain markdown with no planner logic (a daily note's
 count toward its progress).
 

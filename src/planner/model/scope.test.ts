@@ -76,7 +76,7 @@ describe("inAllFilter", () => {
 
 describe("Project — every type, in two groups", () => {
   const thought = task({ title: "Why", type: "thought", created: "2026-11-12" });
-  const note = task({ title: "Idea", type: "note", doOn: "2026-11-20" });
+  const note = task({ title: "Idea", type: "note", expires: "2026-11-20" });
   const between = recurring({ monthly: { days: [5] }, "lead-days": 3 }, { title: "Invoices", doOn: "2026-12-05" });
   const dueRecurring = recurring({ weekly: { days: ["tue"] } }, { title: "Stretch", doOn: D });
   const ended = recurring({ monthly: { days: [1] }, end: "2026-10-31" }, { title: "Old rent", doOn: "2026-11-01" });
@@ -93,6 +93,8 @@ describe("Project — every type, in two groups", () => {
     [task({ title: "Bad rule", type: "recurring", repeat: { kind: "error", message: "x" } }), "tasks"],
     [note, "notes"],
     [thought, "notes"],
+    [task({ title: "Expired note", type: "note", expires: "2026-11-10" }), "notes"],
+    [task({ title: "Expired thought", type: "thought", expires: "2026-11-10" }), "notes"],
     [task({ title: "Resolved", type: "thought", done: true, doneOn: D }), null],
     [task({ title: "Archived note", type: "note", archived: true }), null],
     [task({ title: "2026-11-17", type: "daily-note", date: D }), null],

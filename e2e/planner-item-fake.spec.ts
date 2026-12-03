@@ -272,8 +272,10 @@ test.describe("the compact view in the tab", () => {
     const pane = await openItem(a, "Why do I sleep badly on Sundays?");
     await expect(a.getByTestId("item-type")).toHaveText("Thought");
     await expect(pane.getByTestId("item-check")).toHaveCount(0);
-    // A thought takes a do-on alone.
-    await expect(pane.getByTestId("qa-do-on")).toHaveValue("");
+    // A thought takes a Came up and an Expires alone.
+    await expect(pane.getByTestId("qa-came-up")).toHaveValue("");
+    await expect(pane.getByTestId("qa-expires")).toHaveValue("");
+    await expect(pane.getByTestId("qa-do-on")).toHaveCount(0);
     await expect(pane.getByTestId("qa-deadline")).toHaveCount(0);
     await expect(pane.getByTestId("qa-importance")).toHaveCount(0);
     await pane.getByTestId("item-resolve").click();
@@ -390,6 +392,34 @@ test.describe("the compact view in the tab", () => {
     await expect(pane).toHaveCount(0);
   });
 
+  test("a note's Came up moved to a past day and its Expires set in the view: only those lines are written, created and the file name stay; Today and the row follow", async ({ page }) => {
+    const a = await openPlanner(page, { surface: "tab", fixture: "planner", extra: "notes" });
+    await a.getByTestId("view-all").click();
+    const pane = await openItem(a, "Gift ideas for Greta");
+    await expect(a.getByTestId("item-type")).toHaveText("Note");
+    await pane.getByTestId("qa-came-up").fill("nov 2 2026");
+    await expect(pane.getByTestId("qa-came-up-resolved")).toHaveText("Mon, Nov 2");
+    await pane.getByTestId("qa-came-up").press("Enter");
+    await expect.poll(() => fileText(page, GIFTS)).toBe(GIFTS_TEXT.replace("created: 2026-11-12\n", "created: 2026-11-12\ncame-up: 2026-11-02\n"));
+    await expect(pane.getByTestId("qa-came-up")).toHaveValue("2026-11-02");
+    await expect(row(a, "Gift ideas for Greta").getByTestId("hint-came-up")).toHaveText("came up Nov 2");
+
+    await pane.getByTestId("qa-expires").fill("today");
+    await pane.getByTestId("qa-expires").press("Enter");
+    const expiring = GIFTS_TEXT.replace("created: 2026-11-12\n", "created: 2026-11-12\ncame-up: 2026-11-02\nexpires: 2026-11-17\n");
+    await expect.poll(() => fileText(page, GIFTS)).toBe(expiring);
+    await expect(pane).toHaveAttribute("data-path", GIFTS);
+    await expect(row(a, "Gift ideas for Greta").getByTestId("hint-expires")).toHaveText("expires today");
+    await shot(page, "t033-fake-tab-note-dates");
+    await a.getByTestId("view-today").click();
+    await expect(row(a, "Gift ideas for Greta")).toHaveAttribute("data-reason", "expires");
+
+    await pane.getByTestId("qa-expires").fill("");
+    await pane.getByTestId("qa-expires").press("Enter");
+    await expect.poll(() => fileText(page, GIFTS)).toBe(expiring.replace("expires: 2026-11-17\n", ""));
+    await expect(row(a, "Gift ideas for Greta")).toHaveCount(0);
+  });
+
   test("⇧⌘↵ in the add form in place opens the new item's view — no editor tab", async ({ page }) => {
     const a = await openPlanner(page, { surface: "tab" });
     await openAddForm(a);
@@ -404,12 +434,12 @@ test.describe("the compact view in the tab", () => {
     await expect(row(a, "Post the parcel")).toHaveAttribute("data-open", "true");
     expect(await openedTabs(page)).toEqual([]);
 
-    // An item Today doesn't list (a note with no day) opens all the same, its row marked in Project.
+    // An item Today doesn't list (a note with no Came up) opens all the same, its row marked in Project.
     await a.getByTestId("planner-add").click();
     const form = a.getByTestId("add-form");
     await expect(form.getByTestId("qa-title")).toBeFocused();
     await form.getByTestId("qa-type-note").check();
-    await form.getByTestId("qa-do-on").fill("");
+    await form.getByTestId("qa-came-up").fill("");
     await form.getByTestId("qa-title").fill("Lamp for the desk");
     await page.keyboard.press("Shift+Meta+Enter");
     await expect(pane).toHaveAttribute("data-path", "Tasks/2026-11-17-lamp-for-the-desk.md");

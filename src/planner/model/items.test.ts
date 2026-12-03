@@ -28,6 +28,8 @@ describe("taskOf", () => {
       archived: false,
       date: null,
       doOn: "2026-11-09",
+      cameUp: null,
+      expires: null,
       deadline: "2026-11-14",
       importance: 3,
       created: "2026-11-09",
@@ -72,6 +74,22 @@ describe("taskOf", () => {
     ["deadline: ' 2026-11-09 '", []],
   ])("%j → problems %j", (line, problems) => {
     expect(taskOf(entry("x.md", `---\ntype: task\n${line}\n---\n`))?.problems).toEqual(problems);
+  });
+
+  it("a note or thought reads came-up and expires in do-on's place; a task the other way round — the other fields stay in the file, unread", () => {
+    const fields = "do-on: 2026-11-09\ncame-up: 2026-11-02\nexpires: 2026-11-20\n";
+    for (const type of ["note", "thought"]) {
+      expect(taskOf(entry("x.md", `---\ntype: ${type}\n${fields}---\n`))).toMatchObject({ doOn: null, cameUp: "2026-11-02", expires: "2026-11-20", problems: [] });
+    }
+    for (const type of ["task", "recurring"]) {
+      expect(taskOf(entry("x.md", `---\ntype: ${type}\n${fields}---\n`))).toMatchObject({ doOn: "2026-11-09", cameUp: null, expires: null });
+    }
+    expect(taskOf(entry("x.md", "---\ntype: note\ncame-up: last week\nexpires: soon\n---\n"))).toMatchObject({
+      cameUp: null,
+      expires: null,
+      problems: ["came-up isn't a date (YYYY-MM-DD)", "expires isn't a date (YYYY-MM-DD)"],
+    });
+    expect(taskOf(entry("x.md", "---\ntype: note\ndo-on: soon\n---\n"))?.problems).toEqual([]);
   });
 
   it("an invalid field reads as unset", () => {

@@ -115,9 +115,9 @@ item shows, [[quick-add]] "After an add").
   planner day in its subheader ("Tue, Nov 17"); its rows and their reasons come from the Today module
   ([[days-and-today]]): each row shows its reason (Overdue, Due today, "planned N days ago", "Due
   in 3 days", "Missed 2×"), its deadline when that isn't the reason, its importance (`!3`), and a
-  recurring item's rule in the kit's words. A note or thought planned for the day stands among its
-  group's tasks in list order, with its type's glyph, its own hints ("added Nov 12") and its row
-  actions. The daily note's card stands above the list ([[daily-notes]]), unless the project
+  recurring item's rule in the kit's words. A note or thought that came up or expires that day stands among
+  its group's tasks in list order, with its type's glyph, "came up today" or "expires today" and its
+  row actions. The daily note's card stands above the list ([[daily-notes]]), unless the project
   filter is on.
 - **Project** is the project's whole planner — every open item of every type — in two groups,
   each with its count and each folding: **Tasks** — the open tasks, the ones ticked today (crossed

@@ -37,7 +37,7 @@ kinds:
 - **soon** — a recurring item inside its lead time.
 
 A task only planned for today (`do-on`, no deadline) or rolled over is not due, nor is a note or
-thought planned for today (reason `planned`); a ticked one is out.
+thought that came up or expires today (reason `came-up` or `expires`); a ticked one is out.
 
 ## Badge
 

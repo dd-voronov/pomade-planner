@@ -1,5 +1,5 @@
 // Editing an item in place ([[item-in-place]] "Saving, no button"): the file as the form's draft —
-// the title, a task's dates and importance, a note's or thought's `do-on`, a recurring item's rule in
+// the title, a task's dates and importance, a note's or thought's Came up and Expires, a recurring item's rule in
 // the repeat editor, Details —
 // and what a changed draft writes back: field-only writes for the fields, the body for Details.
 //
@@ -77,6 +77,8 @@ export function itemFile(task: Task, body: string, now: Date, boundary: Time): I
       project: null,
       doOn: task.doOn ?? "",
       deadline: task.deadline ?? "",
+      cameUp: task.cameUp ?? "",
+      expires: task.expires ?? "",
       importance: task.importance === null ? "" : String(task.importance),
       repeat: repeat ?? DEFAULT_DRAFT,
       details: parts.details,
@@ -84,8 +86,8 @@ export function itemFile(task: Task, body: string, now: Date, boundary: Time): I
   };
 }
 
-type TextField = "title" | "doOn" | "deadline" | "importance";
-const TEXT_FIELDS: readonly TextField[] = ["title", "doOn", "deadline", "importance"];
+type TextField = "title" | "doOn" | "deadline" | "cameUp" | "expires" | "importance";
+const TEXT_FIELDS: readonly TextField[] = ["title", "doOn", "deadline", "cameUp", "expires", "importance"];
 const REPEAT_FIELDS = ["mode", "count", "unit", "on", "lead", "start", "end"] as const;
 
 const sameRepeatText = (a: ItemDraft, b: ItemDraft): boolean => REPEAT_FIELDS.every((f) => a.repeat[f] === b.repeat[f]);
@@ -113,7 +115,7 @@ const dateWrite = (key: string, field: DraftCheck["doOn"], current: LocalDate | 
 /**
  * The field-only writes that bring `file` to `draft` (`check`: what its fields come to now, on
  * planner day `check.day`). A title is written when it isn't empty; a task's dates and importance,
- * a note's or thought's `do-on`, when they changed (emptied: the key is removed); a recurring item's rule when the editor holds
+ * a note's or thought's `came-up` and `expires`, when they changed (emptied: the key is removed); a recurring item's rule when the editor holds
  * it and it changed — with the `do-on` the new rule gives (`doOnAfterRuleChange`).
  */
 export function itemEdit(file: ItemFile, draft: ItemDraft, check: DraftCheck): ItemEdit {
@@ -127,7 +129,7 @@ export function itemEdit(file: ItemFile, draft: ItemDraft, check: DraftCheck): I
       const next = check.importance.kind === "number" ? check.importance.value : null;
       if (next !== task.importance) fields.push({ key: FIELD.importance, value: next });
     }
-  } else if (task.type === "note" || task.type === "thought") fields.push(...dateWrite(FIELD.doOn, check.doOn, task.doOn));
+  } else if (task.type === "note" || task.type === "thought") fields.push(...dateWrite(FIELD.cameUp, check.cameUp, task.cameUp), ...dateWrite(FIELD.expires, check.expires, task.expires));
   let repeat: Schedule | null = null;
   if (task.type === "recurring" && file.repeatEditable && task.repeat?.kind === "ok" && check.repeat.kind === "ok" && !sameSchedule(check.repeat.schedule, task.repeat.schedule)) {
     repeat = check.repeat.schedule;
@@ -154,6 +156,8 @@ export function settleDraft(draft: ItemDraft, file: ItemFile, now: Date, boundar
     title: written.has(FIELD.title) ? draft.title : file.draft.title,
     doOn: keep(FIELD.doOn, check.doOn) ? draft.doOn : file.draft.doOn,
     deadline: keep(FIELD.deadline, check.deadline) ? draft.deadline : file.draft.deadline,
+    cameUp: keep(FIELD.cameUp, check.cameUp) ? draft.cameUp : file.draft.cameUp,
+    expires: keep(FIELD.expires, check.expires) ? draft.expires : file.draft.expires,
     importance: keep(FIELD.importance, check.importance) ? draft.importance : file.draft.importance,
     repeat: file.repeatEditable && (check.repeat.kind === "error" || edit.repeat !== null) ? draft.repeat : file.draft.repeat,
   };

@@ -66,8 +66,8 @@ it is opened.
   project-id → folder map that makes renames and regroups follow, collisions, each project's folder
   kept in its Pomade scope, headings and labels, a project removed.
 - [[days-and-today]] — the planner day and its 03:00 boundary across sleep and DST, the pure Today
-  module (what is in Today and why — tasks, recurring items and the notes and thoughts planned for
-  the day), ticking, and the order of every list.
+  module (what is in Today and why — tasks, recurring items and the notes and thoughts that came up
+  or expire that day), ticking, and the order of every list.
 - [[recurring]] — the `repeat:` rule in the kit's format, `do-on` as the next occurrence, lead time,
   missed and ended, done and skip as a log line then `do-on`, and the row's acknowledgement.
 - [[daily-notes]] — one note per planner day made by the launch frame from the template (or the
@@ -89,7 +89,7 @@ it is opened.
 - [[settings-and-onboarding]] — the first-run choice of the tasks root and the settings page: tasks
   folder, day boundary, daily-note template (picked from any `.md` file of the workspace).
 - [[today-command]] — `pomade-planner today`: the same Today from disk without Pomade (notes and
-  thoughts planned for the day included), its arguments, text and JSON output, exit codes and
+  thoughts that came up or expire that day included), its arguments, text and JSON output, exit codes and
   bundling.
 
 ## board — the Board app

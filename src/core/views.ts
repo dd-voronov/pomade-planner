@@ -23,7 +23,7 @@ export const ROUTES = {
   added: "added",
 } as const;
 
-/** What quick add starts with besides the active project: `do-on` as a date phrase (`today` from a Today view, else empty) and the type (Recurring from the Recurring view, else Task). */
+/** What quick add starts with besides the active project: a task's `do-on` as a date phrase (`today` from a Today view, else empty) and the type (Recurring from the Recurring view, else Task). */
 export interface QuickAddPrefill {
   doOn: string;
   kind: ItemKind;

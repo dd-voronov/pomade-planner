@@ -129,13 +129,27 @@ describe("itemEdit — what a changed draft writes", () => {
     expect(edited(file, { importance: "" }).edit.fields).toEqual([{ key: "importance", value: null }]);
   });
 
-  it("a note or a thought: do-on alone is written — set, changed or emptied; its other dates and importance are not", () => {
+  it("a note or a thought: came-up and expires alone are written — set, changed (a past day too) or emptied; do-on, deadline and importance are not", () => {
     for (const type of ["note", "thought"] as const) {
       const idea = itemFile(task({ title: "Gift ideas", type }), "", NOW, B3);
-      expect(edited(idea, { doOn: "fri", deadline: "fri", importance: "3" }).edit).toEqual({ fields: [{ key: "do-on", value: "2026-11-20" }], repeat: null });
-      const planned = itemFile(task({ title: "Gift ideas", type, doOn: "2026-11-20" }), "", NOW, B3);
-      expect(edited(planned, { doOn: "" }).edit.fields).toEqual([{ key: "do-on", value: null }]);
+      expect(idea.draft).toMatchObject({ cameUp: "", expires: "" });
+      expect(edited(idea, { expires: "fri", cameUp: "2026-11-02", doOn: "fri", deadline: "fri", importance: "3" }).edit).toEqual({
+        fields: [
+          { key: "came-up", value: "2026-11-02" },
+          { key: "expires", value: "2026-11-20" },
+        ],
+        repeat: null,
+      });
+      const dated = itemFile(task({ title: "Gift ideas", type, cameUp: "2026-11-10", expires: "2026-11-20" }), "", NOW, B3);
+      expect(dated.draft).toMatchObject({ cameUp: "2026-11-10", expires: "2026-11-20" });
+      expect(edited(dated, { expires: "" }).edit.fields).toEqual([{ key: "expires", value: null }]);
+      expect(edited(dated, { cameUp: "yesterday" }).edit.fields).toEqual([{ key: "came-up", value: "2026-11-17" }]);
+      expect(isEmptyEdit(edited(dated, { cameUp: "nov 10 2026", expires: "2026-11-20" }).edit)).toBe(true);
     }
+  });
+
+  it("a task: came-up and expires are never written", () => {
+    expect(isEmptyEdit(edited(file, { cameUp: "yesterday", expires: "fri" }).edit)).toBe(true);
   });
 
   it("text that isn't a value is not written, and stops nothing else", () => {
@@ -154,7 +168,7 @@ describe("itemEdit — what a changed draft writes", () => {
     expect(isEmptyEdit(edited(daily, {}).edit)).toBe(true);
   });
 
-  it("a note's or thought's dates are never written", () => {
+  it("a note's or thought's deadline and importance are never written", () => {
     const note = itemFile(task({ type: "note" }), "", NOW, B3);
     expect(isEmptyEdit(edited(note, { deadline: "fri", importance: "3" }).edit)).toBe(true);
   });

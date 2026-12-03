@@ -43,7 +43,7 @@ describe("hasDetails", () => {
 
 describe("newDraft", () => {
   it("starts as an empty task with no project", () => {
-    expect(newDraft()).toMatchObject({ kind: "task", title: "", project: null, doOn: "", deadline: "", importance: "", details: "" });
+    expect(newDraft()).toMatchObject({ kind: "task", title: "", project: null, doOn: "", deadline: "", cameUp: "today", expires: "", importance: "", details: "" });
   });
 
   it("takes the view's pre-fills", () => {
@@ -91,15 +91,23 @@ describe("draftItem", () => {
     expect(made({ ...newDraft(), title: "T", ...patch })).toEqual({ kind: "error", field: "fields", message: "Fix the marked field first." });
   });
 
-  it("a note or a thought carries its do-on alone — no deadline or importance, whatever was typed while it was a task; Details stay", () => {
+  it("a note or a thought carries its came-up and expires alone — no do-on, deadline or importance, whatever was typed while it was a task; Details stay", () => {
     for (const kind of ["note", "thought"] as const) {
-      expect(made({ ...newDraft({ kind }), title: "Idea", doOn: "today", deadline: "someday", importance: "high", details: "- one\n- two\n" })).toEqual({
+      expect(made({ ...newDraft({ kind, doOn: "today" }), title: "Idea", expires: "fri", deadline: "someday", importance: "high", details: "- one\n- two\n" })).toEqual({
         kind: "ok",
-        item: { type: kind, title: "Idea", created: "2026-11-17", doOn: "2026-11-17", deadline: null, importance: null, body: "- one\n- two\n" },
+        item: { type: kind, title: "Idea", created: "2026-11-17", doOn: null, cameUp: "2026-11-17", expires: "2026-11-20", deadline: null, importance: null, body: "- one\n- two\n" },
       });
-      expect(made({ ...newDraft({ kind }), title: "Idea", deadline: "fri" })).toMatchObject({ kind: "ok", item: { doOn: null, deadline: null } });
-      expect(made({ ...newDraft({ kind }), title: "Idea", doOn: "nov 31" })).toEqual({ kind: "error", field: "fields", message: "Fix the marked field first." });
+      expect(made({ ...newDraft({ kind }), title: "Idea", cameUp: "2026-11-02" })).toMatchObject({ kind: "ok", item: { cameUp: "2026-11-02", expires: null } });
+      expect(made({ ...newDraft({ kind }), title: "Idea", cameUp: "yesterday" })).toMatchObject({ kind: "ok", item: { cameUp: "2026-11-16" } });
+      expect(made({ ...newDraft({ kind }), title: "Idea", cameUp: "" })).toMatchObject({ kind: "ok", item: { cameUp: null } });
+      expect(made({ ...newDraft({ kind }), title: "Idea", expires: "nov 31" })).toEqual({ kind: "error", field: "fields", message: "Fix the marked field first." });
+      expect(made({ ...newDraft({ kind }), title: "Idea", cameUp: "someday" })).toEqual({ kind: "error", field: "fields", message: "Fix the marked field first." });
     }
+  });
+
+  it("a task carries none of a note's dates, whatever was typed while it was a note", () => {
+    expect(made({ ...newDraft(), title: "T", cameUp: "yesterday", expires: "fri" })).toMatchObject({ kind: "ok", item: { type: "task", doOn: null } });
+    expect(made({ ...newDraft(), title: "T", expires: "nov 31" })).toMatchObject({ kind: "ok" });
   });
 
   it("a recurring item: the rule, do-on its first date, no deadline or importance; the task's marked fields don't stop it", () => {
