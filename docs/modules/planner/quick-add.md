@@ -170,4 +170,6 @@ Planner shows it in its list at once (`AddedShown`, `useAddedReveal` in `Planner
   `added?path=…`, `addedRoute`) — also when the side panel showed the file tree or another app, or
   was collapsed. The panel follows the route (`useAddedRoute`) and leaves it for `planner` at once,
   so the next add — even of the same path — is a route change again (Pomade sends none for the
-  route it last sent). Neither takes the keyboard: focus stays where Pomade returns it.
+  route it last sent). Neither takes the keyboard: focus stays where Pomade returns it — except after
+  ⇧⌘↵, where the item's editor tab (`tabs.openFile`) takes it when the overlay closes, the caret at
+  the start of the body, after the frontmatter.

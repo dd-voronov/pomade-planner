@@ -229,7 +229,8 @@ stands in Today too; from Recurring the type is Recurring; elsewhere a task with
 opens today's daily note in an editor tab (making it first from the template when it isn't there).
 
 **Keys:** Enter adds (from any field but Details); ⌘↵ adds from Details too; ⇧⌘↵ adds and opens —
-in the tab its compact view, from the floating form its file in an editor tab. Tab and ⇧Tab cycle
+in the tab its compact view, from the floating form its file in an editor tab with the keyboard in its
+body, ready to type. Tab and ⇧Tab cycle
 the form's fields and never leave it. Full list: [Keyboard and mouse](shortcuts.md#add-form).
 
 **Project picker.** Step one: "No project", then each group path ("Building tools › Tools") in

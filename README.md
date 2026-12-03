@@ -144,7 +144,7 @@ installed command run from `POMADE_HOME/bin` with Pomade closed, a restart),
   pre-fills and focus back on it, and a bulk delete of two files, one open with unsaved edits (to the
   real Trash, under unique names that teardown removes again),
   `pomade-tips.spec.ts` the tooltips inside Pomade's panel and tab frames and the tab's gear beside Pomade's own,
-  `pomade-planner-show-added.spec.ts` E-013's (an add from the overlay: the side panel comes forward on the item, whatever it showed, an open tab follows, the keyboard stays where Pomade returns it),
+  `pomade-planner-show-added.spec.ts` E-013's (an add from the overlay: the side panel comes forward on the item, whatever it showed, an open tab follows, the keyboard stays where Pomade returns it — after ⇧⌘↵ it is in the item's editor tab, typing landing in the body after the frontmatter),
   `pomade-planner-template.spec.ts` the daily-note template chosen with Pomade's file picker over the whole workspace and saved,
   `pomade-planner-projects.spec.ts` E-004's (quick add through the picker into a project folder, each project's folder in its scope,
   grouped Workspace Today, mix-ins per project, a rename in Pomade's sidebar and project dialog,

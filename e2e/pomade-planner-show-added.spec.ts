@@ -2,8 +2,9 @@
 // into the fixture's user data: an item added from the quick-add overlay shows in the Planner — the
 // side panel comes forward on the Planner at the item, whether it showed the Planner, the file tree,
 // or nothing (collapsed), and an open Planner tab follows too; the view is one that lists the item,
-// its row marked; the keyboard focus stays where Pomade returns it, never in a Planner frame. The
-// panel's + and Add button open the form beside the panel every time, ⌘⇧A where the user left it.
+// its row marked; the keyboard stays where Pomade returns it, never in a Planner frame — except
+// after ⇧⌘↵, where the item's editor tab holds it, the caret at the start of the body. The panel's +
+// and Add button open the form beside the panel every time, ⌘⇧A where the user left it.
 
 import { execFileSync } from "node:child_process";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -135,7 +136,7 @@ test.describe("after an add from the overlay, the Planner shows the item, in a r
     await shot(page, "e013-pomade-panel-thought");
   });
 
-  test("the side panel on the file tree: the add brings the Planner panel forward on the item, the editor keeping the keyboard; collapsed: it expands on it; ⇧⌘↵ — the item's editor tab opens, the Planner takes no focus", async () => {
+  test("the side panel on the file tree: the add brings the Planner panel forward on the item, the editor keeping the keyboard; collapsed: it expands on it; ⇧⌘↵ — the item's editor tab opens and has the keyboard, typing lands in its body", async () => {
     await page.getByTestId("strip-files").click();
     await expect(page.getByTestId("strip-files")).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator(`[data-testid="${PANEL_FRAME}"]`)).toBeHidden();
@@ -152,8 +153,12 @@ test.describe("after an add from the overlay, the Planner shows the item, in a r
     await quickAdd("Post the parcel", "Shift+Meta+Enter");
     await panelOn("project", "Post the parcel");
     await expect(page.getByTestId("tabstrip").getByRole("tab", { name: /2026-11-17-post-the-parcel/, selected: true })).toBeVisible();
-    // The Planner takes no focus: where Pomade puts it after the overlay's editor tab is Pomade's.
+    // The overlay's close hands the keyboard to the editor tab, its caret at the start of the body.
+    await expect(editor()).toBeFocused();
     expect([PANEL_FRAME, TAB_FRAME, OVERLAY_FRAME]).not.toContain(await pomadeFocus());
+    await page.keyboard.type("Wrap it first. ");
+    await page.keyboard.press("Meta+s");
+    await expect.poll(() => read("2026-11-17-post-the-parcel.md")).toMatch(/^---\n[\s\S]*?\n---\nWrap it first\. /);
     await shot(page, "e013-pomade-panel-forward-from-collapsed");
   });
 
