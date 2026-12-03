@@ -38,7 +38,7 @@ function electronBinary(): string {
   if (!existsSync(MAIN)) {
     throw new Error(
       `No Pomade build at ${MAIN}. Set POMADE_DIR to a Pomade checkout that has been built (npm run build there), ` +
-        `e.g. POMADE_DIR=../Pomade/.claude/worktrees/<name> npm run e2e.`,
+        `e.g. POMADE_DIR=../Pomade-wt/<name> npm run e2e.`,
     );
   }
   const electronPackage = join(POMADE_DIR, "node_modules/electron/package.json");

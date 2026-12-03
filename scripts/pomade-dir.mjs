@@ -1,6 +1,6 @@
 // Where the Pomade checkout is: $POMADE_DIR when set (relative to this repository's folder), else
 // the `Pomade` folder beside the main repository — also when this code runs from a git worktree
-// (`.claude/worktrees/<name>/`), whose own siblings are other worktrees.
+// (`Projects/pomade-planner-wt/<name>/`), whose own siblings are other worktrees.
 
 import { execFileSync } from "node:child_process";
 import { dirname, resolve } from "node:path";
